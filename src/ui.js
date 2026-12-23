@@ -163,7 +163,7 @@
     if (D.kind === 'cat') {
       const ex = E.makeItem(id, 0, 9000 + id.charCodeAt(0) * 31 + id.charCodeAt(1));
       body = `<div class="exbox"><p class="exl">예시 문제, 점수에 들어가지 않습니다</p><p class="q2">${ex.q}</p>${ex.fig ? `<div class="fig0">${ex.fig}</div>` : ''}<div class="ops k-${ex.kind}">${opsHtml(ex, ex.ans, true)}</div><p class="ex"><b>풀이</b>${ex.exp}</p></div>`;
-      rules = `${P().blk ? `모두 ${P().n[id]}문항이고 다른 유형과 번갈아 나와요. ` : `${P().n[id]}문항, `}문항마다 ${D.lim}초 안에 풀어요. 맞히면 더 어려운 문제가, 틀리면 더 쉬운 문제가 나옵니다. 답을 확정하면 되돌릴 수 없고, 모르겠으면 "잘 모르겠어요"를 누르세요.`;
+      rules = `${P().blk ? `모두 ${P().n[id]}문항이고 다른 유형과 번갈아 나와요. ` : `${P().n[id]}문항, `}문항마다 ${D.lim}초${P().uniq ? `(아주 어려운 문제는 ${D.lim + 45}초)` : ''} 안에 풀어요. 맞히면 더 어려운 문제가, 틀리면 더 쉬운 문제가 나옵니다. 답을 확정하면 되돌릴 수 없고, 모르겠으면 "잘 모르겠어요"를 누르세요.`;
     } else if (D.kind === 'wm') {
       const ans = E.wmKey(D.mode, [3, 8, 2]).split('').join(' ');
       rules = `숫자가 하나씩 나타났다 사라져요. 다 나온 뒤 ${D.mode === 'f' ? '본 순서 그대로' : D.mode === 'b' ? '거꾸로, 마지막 숫자부터' : '작은 수부터 차례로'} 입력하세요. ${(P().wper || 2) === 1 ? `${E.wstart(P(), id)}자리부터 시작해 한 자리씩 늘어나고, 한 번 틀리면 끝납니다.` : `${E.wstart(P(), id)}자리부터 시작하고 길이마다 두 번씩 나오며, 같은 길이를 두 번 다 틀리면 끝납니다.`}`;
@@ -176,7 +176,8 @@
     }
     $('#run').innerHTML = bar(D.name, P().blk ? `유형 ${S.si + 1} / ${KEYS5.length}` : `${S.si + 1} / ${P().order.length}`) + `<div class="tst inst"><p class="idx">${icon(D.idx)}${IDX[D.idx].full}</p><h2 class="dsp">${D.name}</h2><p class="lead2">${D.what}</p><p class="rules2">${rules}</p>${body}<div class="nav"><button type="button" class="btn pri" id="go">${btn}</button></div></div>`;
   }
-  const limMs = D => (FAST ? 4 : D.lim) * 1000;
+  // 난도 2.8 이상 문제는 45초를 더 줍니다.
+  const limMs = (D, l) => (FAST ? 4 : D.lim + (P().uniq && D.L[l] && D.L[l].b >= 2.8 ? 45 : 0)) * 1000;
   function itemView(id, D) {
     view = 'item';
     if (!S.cur || S.cur.sub !== id) { const lvl = E.nextLevel(id, S.log, hs(S.seed, S.log.length, 7), P()); S.cur = { sub: id, lvl, seed: hs(S.seed, S.log.length, lvl, 13), t0: now(), sel: null }; save(); }
@@ -187,7 +188,7 @@
   }
   function tickItem() {
     if (!S.cur || view !== 'item') return;
-    const L = limMs(SUBS[S.cur.sub]), left = L - (now() - S.cur.t0);
+    const L = limMs(SUBS[S.cur.sub], S.cur.lvl), left = L - (now() - S.cur.t0);
     if (left <= 0) { submitItem(null, true); return; }
     const tm = $('#tm'), pi = $('#pi'); if (!tm || !pi) return;
     tm.textContent = Math.ceil(left / 1000) + '초'; tm.classList.toggle('warn', left < 10000); pi.style.width = (left / L * 100).toFixed(1) + '%'; $('#tl').classList.toggle('warn', left < 10000);
