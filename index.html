@@ -164,7 +164,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
           <div><dt>공유 링크</dt><dd>이름, 나이대, 응답이 담깁니다. 링크를 받은 사람은 결과를 볼 수 있습니다.</dd></div>
         </dl>
         <dl class="srv">
-          <div><dt>서버 저장</dt><dd>점수, 응답, 나이대, 걸린 시간, 검사한 때, 기기 종류, 접속 국가와 경로. 이름은 적은 경우에만 저장합니다.</dd></div>
+          <div><dt>서버 저장</dt><dd>점수, 응답, 나이대, 걸린 시간, 검사한 때, 기기 종류, 접속 국가와 경로. 이름은 적은 경우에만 저장하고, 13–15세는 적어도 저장하지 않습니다.</dd></div>
           <div><dt>쓰는 곳</dt><dd>사이트 운영 통계. 운영자만 볼 수 있고 IP 주소는 저장하지 않습니다.</dd></div>
           <div><dt>공유 링크</dt><dd>이름, 나이대, 응답이 담깁니다. 링크를 받은 사람은 결과를 볼 수 있습니다.</dd></div>
         </dl>
@@ -263,7 +263,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
       <details><summary>문제 유형은 어디서 왔나요?</summary><p>레이븐스 매트릭스식 행렬 문제와, 여러 지능검사에서 널리 쓰는 도형 유추, 다른 하나 찾기, 수열, 전개도 형식을 참고했습니다. 실제 검사 문항을 옮긴 것은 아니고 같은 형식의 문제를 새로 만듭니다.</p></details>
       <details><summary>간단 검사와 정밀 검사는 무엇이 다른가요?</summary><p>유형은 같고 문항 수가 다릅니다. 간단 검사는 27문항, 정밀 검사는 42문항입니다. 문항이 많을수록 점수의 오차 범위가 좁아집니다.</p></details>
       <details><summary>다시 풀어도 되나요?</summary><p>매번 새 문제가 나와서 다시 풀 수 있습니다. 다만 문제 유형에 익숙해지면 점수가 조금 오르는 연습 효과가 있습니다.</p></details>
-      <details><summary>내 결과가 어딘가에 저장되나요?</summary><p class="nosrv">점수 계산은 모두 브라우저 안에서 하고, 결과를 서버에 보내지 않습니다. 진행 상황과 지난 결과 목록은 이 기기에만 저장되고, 공유 링크에는 점수를 다시 계산하는 데 필요한 응답 정보만 담깁니다.</p><p class="srv">점수 계산은 브라우저 안에서 합니다. 검사를 끝내면 점수, 유형별 점수, 나이대, 걸린 시간, 검사한 때, 기기 종류, 접속 국가와 경로, 적은 경우 이름, 점수를 다시 계산하는 데 필요한 응답 정보가 사이트 운영 통계용으로 저장됩니다. IP 주소는 저장하지 않습니다. 이름을 남기고 싶지 않으면 비워 두세요. 지난 결과 목록은 이 기기에도 따로 저장됩니다.</p></details>
+      <details><summary>내 결과가 어딘가에 저장되나요?</summary><p class="nosrv">점수 계산은 모두 브라우저 안에서 하고, 결과를 서버에 보내지 않습니다. 진행 상황과 지난 결과 목록은 이 기기에만 저장되고, 공유 링크에는 점수를 다시 계산하는 데 필요한 응답 정보만 담깁니다.</p><p class="srv">점수 계산은 브라우저 안에서 합니다. 검사를 끝내면 점수, 유형별 점수, 나이대, 걸린 시간, 검사한 때, 기기 종류, 접속 국가와 경로, 적은 경우 이름, 점수를 다시 계산하는 데 필요한 응답 정보가 사이트 운영 통계용으로 저장됩니다. IP 주소는 저장하지 않습니다. 13–15세는 이름을 적어도 저장하지 않습니다. 이름을 남기고 싶지 않으면 비워 두세요. 지난 결과 목록은 이 기기에도 따로 저장됩니다.</p></details>
     </div>
   </section>
   <section class="blk faq">
@@ -2152,7 +2152,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
   function sendResult(T, R) {
     if (T !== S || S.sent || !apiBase() || sending) return;
     const K = T.pv >= 5 ? KEYS5 : KEYS4, F = R.FSIQ, IX = R.idx, flags = (R.lz < -1.65) + (R.rapid >= Math.max(3, R.n * .1)) + (R.timeouts >= R.n * .3) + (R.psErr > .2);
-    const body = { code: pack(T), iq: F.score, lo: F.lo, hi: F.hi, pct: Math.round(F.pct * 100) / 100, fr: IX[K[0]].score, vs: IX[K[1]].score, vr: IX[K[2]].score, wm: IX[K[3]].score, ps: IX[K[4]].score, dur: Math.round(((T.end || now()) - T.start) / 1000), lz: Math.round(R.lz * 100) / 100, flags, via: T.via || 'direct' };
+    const body = { code: pack(T.age === 0 ? Object.assign({}, T, { name: '' }) : T), iq: F.score, lo: F.lo, hi: F.hi, pct: Math.round(F.pct * 100) / 100, fr: IX[K[0]].score, vs: IX[K[1]].score, vr: IX[K[2]].score, wm: IX[K[3]].score, ps: IX[K[4]].score, dur: Math.round(((T.end || now()) - T.start) / 1000), lz: Math.round(R.lz * 100) / 100, flags, via: T.via || 'direct' };
     sending = true;
     fetch(`${apiBase()}api/save`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body), keepalive: true })
       .then(r => { if (r.ok && S === T) { S.sent = true; save(); } })

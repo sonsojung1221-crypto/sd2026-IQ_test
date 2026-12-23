@@ -21,6 +21,13 @@ function decode(code) {
     return { mode: b[1] & 16 ? 'mini' : b[1] & 1 ? 'full' : 'quick', age: (b[1] >> 1) & 7, name };
   } catch (e) { return null; }
 }
+// 13–15세 결과는 이름을 뺀 코드로 바꿔 저장합니다.
+function dropName(code) {
+  let n = 0n; for (const c of code) n = n * 62n + BigInt(B62.indexOf(c));
+  const b = []; while (n > 1n) { b.unshift(Number(n & 255n)); n >>= 8n; }
+  b.pop(); b.splice(11, b[10]); b[10] = 0; b.push(b.reduce((s, x) => s + x, 0) & 255);
+  let m = 1n, s = ''; for (const x of b) m = (m << 8n) | BigInt(x); while (m > 0n) { s = B62[Number(m % 62n)] + s; m /= 62n; } return s;
+}
 const nameOf = code => (decode(code) || {}).name || '';
 
 const setAttr = (name, v) => ({ element(e) { e.setAttribute(name, v); } });
@@ -59,6 +66,7 @@ async function save(request, env, url) {
   let d; try { d = JSON.parse(raw); } catch (e) { return json({ error: 'json' }, 400); }
   if (!d || typeof d.code !== 'string' || !CODE.test(d.code)) return json({ error: 'code' }, 400);
   const meta = decode(d.code); if (!meta) return json({ error: 'code' }, 400);
+  if (meta.age === 0 && meta.name) { d.code = dropName(d.code); meta.name = ''; }
   const iq = int(d.iq, 40, 160); if (iq === null) return json({ error: 'iq' }, 400);
   const t = TIERS.find(x => iq >= x.min), u = uaInfo(request.headers.get('user-agent'));
   const sc = k => int(d[k], 40, 160);

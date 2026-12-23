@@ -284,7 +284,7 @@
   function sendResult(T, R) {
     if (T !== S || S.sent || !apiBase() || sending) return;
     const K = T.pv >= 5 ? KEYS5 : KEYS4, F = R.FSIQ, IX = R.idx, flags = (R.lz < -1.65) + (R.rapid >= Math.max(3, R.n * .1)) + (R.timeouts >= R.n * .3) + (R.psErr > .2);
-    const body = { code: pack(T), iq: F.score, lo: F.lo, hi: F.hi, pct: Math.round(F.pct * 100) / 100, fr: IX[K[0]].score, vs: IX[K[1]].score, vr: IX[K[2]].score, wm: IX[K[3]].score, ps: IX[K[4]].score, dur: Math.round(((T.end || now()) - T.start) / 1000), lz: Math.round(R.lz * 100) / 100, flags, via: T.via || 'direct' };
+    const body = { code: pack(T.age === 0 ? Object.assign({}, T, { name: '' }) : T), iq: F.score, lo: F.lo, hi: F.hi, pct: Math.round(F.pct * 100) / 100, fr: IX[K[0]].score, vs: IX[K[1]].score, vr: IX[K[2]].score, wm: IX[K[3]].score, ps: IX[K[4]].score, dur: Math.round(((T.end || now()) - T.start) / 1000), lz: Math.round(R.lz * 100) / 100, flags, via: T.via || 'direct' };
     sending = true;
     fetch(`${apiBase()}api/save`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body), keepalive: true })
       .then(r => { if (r.ok && S === T) { S.sent = true; save(); } })
