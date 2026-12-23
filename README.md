@@ -2,7 +2,7 @@
 
 간단 검사(27문항, 약 15분)와 정밀 검사(42문항, 약 25분)로 나뉜 적응형 IQ 테스트 웹사이트입니다. 행렬 추론, 도형 유추, 다른 하나 찾기, 수열 추론, 전개도 접기 다섯 유형으로 추론 능력을 재고, 결과를 점수 구간별 동물 캐릭터와 함께 보여 줍니다.
 
-- 사이트: https://sonsojung1221-crypto.github.io/IQ-test/
+- 사이트: https://sonsojung1221-crypto.github.io/sd2026-IQ_test/
 - 배포용 파일: 저장소 맨 위의 `index.html`, `admin.html`, `_worker.js`, `og.png`, `og/`
 - 원본: [`src`](src)
 
