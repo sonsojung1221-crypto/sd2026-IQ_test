@@ -51,9 +51,11 @@
     if (c.t === 'h') return `<rect class="fr" x="10" y="10" width="80" height="80" rx="4"/><g transform="rotate(${c.h} 50 50)"><line class="sg" x1="50" y1="50" x2="50" y2="27"/><polygon class="ff" points="50,17 44,28 56,28"/></g><circle class="ff" cx="50" cy="50" r="4"/><circle class="ff" cx="${CORN[c.k][0]}" cy="${CORN[c.k][1]}" r="7"/>`;
     if (c.t === 'c') { const dy = c.o === 'triangle' ? 32 * .18 : c.o === 'pentagon' ? 32 * .08 : 0; return shp(c.o, 50, 50, 32, 'o') + shp(c.i, 50, 50 + dy, 11, 'f'); }
     if (c.t === 'm') { let s = ''; for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { const on = c.M.some(p => p[0] === x && p[1] === y); s += `<rect class="${on ? 'mf' : 'mo'}" x="${20 + x * 20}" y="${20 + y * 20}" width="20" height="20"/>`; } return s; }
+    if (c.t === 'd') { const [x, y] = c.D; return cellSVG({ t: 'm', M: c.M }) + `<circle class="fo" cx="${30 + x * 20}" cy="${30 + y * 20}" r="7.5"/><circle class="ff" cx="${30 + x * 20}" cy="${30 + y * 20}" r="3"/>`; }
     return '';
   }
   function ckey(c) {
+    if (c.t === 'd') return 'd' + c.M.map(p => p.join('')).sort().join(',') + '|' + c.D.join('');
     if (c.t === 'g') return `g${c.s}${c.f}${c.n}${c.z}`;
     if (c.t === 's') return 's' + SK.filter(k => c.L.includes(k)).join('');
     if (c.t === 'r') return `r${c.g}${((c.a % 360) + 360) % 360}`;
@@ -182,6 +184,36 @@
     do { v1 = R.pick(V); v2 = R.pick(V); } while (v1.join() === v2.join() || (v1[0] === 0 && v2[0] === 0) || (v1[1] === 0 && v2[1] === 0) || (v1[0] + v2[0]) % 3 === 0 && (v1[1] + v2[1]) % 3 === 0);
     return mshift(R, 4, [v1, v2]);
   }]);
+  /* 최고 난도 행렬 */
+  const CELL9 = range(9).map(i => [i % 3, Math.floor(i / 3)]), ck = p => p.join(''), hasC = (M, p) => M.some(q => q[0] === p[0] && q[1] === p[1]);
+  MX.push([2.9, 1.6, R => {
+    const F = { same: (A, B) => CELL9.filter(p => hasC(A, p) === hasC(B, p)), xor: (A, B) => CELL9.filter(p => hasC(A, p) !== hasC(B, p)), and: (A, B) => CELL9.filter(p => hasC(A, p) && hasC(B, p)), or: (A, B) => CELL9.filter(p => hasC(A, p) || hasC(B, p)), nor: (A, B) => CELL9.filter(p => !hasC(A, p) && !hasC(B, p)) };
+    const k = M => M.map(ck).sort().join(), rows = [];
+    for (let i = 0; i < 3; i++) { let A, B, t = 0; do { A = R.shuf(CELL9).slice(0, 3 + R.i(3)); B = R.shuf(CELL9).slice(0, 3 + R.i(3)); if (++t > 200) throw new Error('same'); } while (F.and(A, B).length < 1 || F.nor(A, B).length < 1 || F.same(A, B).length < 3 || F.same(A, B).length > 6 || new Set(['same', 'xor', 'and', 'or', 'nor'].map(o => k(F[o](A, B)))).size < 5); rows.push([A, B]); }
+    const m = M => ({ t: 'm', M }), cell = (r, c) => m(c < 2 ? rows[r][c] : F.same(...rows[r])), A = cell(2, 2), [X, Y] = rows[2];
+    const flip = p => m(hasC(A.M, p) ? A.M.filter(q => ck(q) !== ck(p)) : [...A.M, p]);
+    return { cell, A, cands: [m(F.xor(X, Y)), m(F.and(X, Y)), ...R.shuf(CELL9).slice(0, 2).map(flip), m(F.nor(X, Y)), m(F.or(X, Y)), ...R.shuf(CELL9).map(flip)],
+      exp: '첫째 칸과 둘째 칸을 같은 자리끼리 비교합니다. 색이 같으면(둘 다 검정이거나 둘 다 흰색이면) 검정, 다르면 흰색이 됩니다.' };
+  }]);
+  MX.push([3.2, 1.5, R => {
+    const V = [[1, 0], [2, 0], [0, 1], [0, 2]], D = [[1, 1], [2, 2], [1, 2], [2, 1]], sh = ([x, y], v, n) => [(x + v[0] * n + 9) % 3, (y + v[1] * n + 9) % 3];
+    let base; do { base = R.shuf(CELL9).slice(0, 3); } while (new Set(range(9).map(i => base.map(p => ck([(p[0] + i % 3) % 3, (p[1] + Math.floor(i / 3)) % 3])).sort().join())).size < 9);
+    const v1 = R.pick(V), v2 = R.pick(V.filter(v => (v[0] === 0) !== (v1[0] === 0))), u1 = R.pick(D), u2 = R.pick(V), d0 = R.pick(CELL9);
+    const M = (r, c) => base.map(p => sh(sh(p, v1, c), v2, r)), P = (r, c) => sh(sh(d0, u1, c), u2, r), cell = (r, c) => ({ t: 'd', M: M(r, c), D: P(r, c) }), A = cell(2, 2);
+    const ms = R.shuf(range(9)).map(i => M(Math.floor(i / 3), i % 3)), ds = R.shuf(CELL9);
+    const cands = [{ t: 'd', M: A.M, D: ds[0] }, { t: 'd', M: ms[0], D: A.D }, { t: 'd', M: A.M, D: ds[1] }, { t: 'd', M: ms[1], D: A.D }, { t: 'd', M: M(2, 1), D: A.D }, { t: 'd', M: A.M, D: P(2, 1) }, ...ds.map(D2 => ({ t: 'd', M: A.M, D: D2 })), ...ms.map(m => ({ t: 'd', M: m, D: A.D }))];
+    const n = v => DIRN[v.join('')];
+    return { cell, A, cands, exp: `검은 칸과 고리가 따로 움직입니다. 검은 칸은 오른쪽 칸으로 갈 때 ${n(v1)}으로, 아래 칸으로 갈 때 ${n(v2)}으로 1칸 밀립니다. 고리는 오른쪽 칸으로 갈 때 ${n(u1)}으로, 아래 칸으로 갈 때 ${n(u2)}으로 1칸 움직입니다. 가장자리를 넘으면 반대편으로 들어옵니다.` };
+  }]);
+  MX.push([3.5, 1.5, R => {
+    const CW = { T: 'R', R: 'B', B: 'L', L: 'T', H: 'V', V: 'H', '/': '\\', '\\': '/' }, rot = L => L.map(x => CW[x]), ccw = L => rot(rot(rot(L)));
+    const xr = (A, B) => [...A.filter(x => !B.includes(x)), ...B.filter(x => !A.includes(x))], k = L => SK.filter(x => L.includes(x)).join(''), rows = [];
+    for (let i = 0; i < 3; i++) { let A, B, X, t = 0; do { A = R.shuf(SK).slice(0, 2 + R.i(2)); B = R.shuf(SK).slice(0, 2 + R.i(2)); X = xr(A, B); if (++t > 300) throw new Error('xr'); } while (!A.some(x => B.includes(x)) || X.length < 2 || X.length > 4 || new Set([X, rot(X), ccw(X)].map(k)).size < 3); rows.push([A, B]); }
+    const cell = (r, c) => S_(c < 2 ? rows[r][c] : rot(xr(...rows[r]))), A = cell(2, 2), [P, Q] = rows[2], X = xr(P, Q), out = SK.filter(x => !A.L.includes(x));
+    const cands = [S_(X), S_(ccw(X)), S_(rot([...new Set([...P, ...Q])])), S_(rot(P.filter(x => !Q.includes(x)))), S_(rot(rot(X)))];
+    A.L.forEach(x => cands.push(S_(A.L.filter(y => y !== x)))); R.shuf(out).forEach(x => cands.push(S_([...A.L, x])));
+    return { cell, A, cands: cands.filter(c => c.L.length), exp: '규칙이 두 단계입니다. 첫째 칸과 둘째 칸을 겹쳐 양쪽에 다 있는 선을 지우고, 남은 그림을 시계 방향으로 90° 돌린 것이 셋째 칸입니다.' };
+  }]);
   function genMatrix(lvl, R) {
     const g = MX[lvl][2](R), ka = ckey(g.A), seen = new Set([ka]), ds = [];
     for (const c of g.cands) { const k = ckey(c); if (!seen.has(k) && nOK(c)) { seen.add(k); ds.push(c); } if (ds.length === 7) break; }
@@ -218,6 +250,11 @@
     [2.4, 1.6, R => { const s = [R.i(3), 1 + R.i(2), 1 + R.i(3)]; while (s.length < 7) s.push(s[s.length - 1] + s[s.length - 2] + s[s.length - 3]); const n = s.length, x = s[n - 1] + s[n - 2] + s[n - 3]; return { s, x, w: [s[n - 1] + s[n - 2], x - 1, x + 1, s[n - 1] * 2], e: '앞의 세 수를 더한 값이 다음 수입니다.' }; }],
     [2.8, 1.5, R => { let d1 = 1 + R.i(3), d2 = 1 + R.i(3); const a = 1 + R.i(9), s = [a, a + d1, a + d1 + d2]; while (s.length < 7) { const d = d1 + d2; d1 = d2; d2 = d; s.push(s[s.length - 1] + d); } const x = s[6] + d1 + d2; return { s, x, w: [s[6] + d2, s[6] + s[5], x - 1, x + 2], e: `이웃한 수의 차이(${s.slice(1).map((v, i) => v - s[i]).join(', ')})가 앞의 두 차이를 더해 만들어집니다.` }; }]
   ];
+  SER.push(
+    [3.1, 1.5, R => { const p0 = 1 + R.i(6), k = 2 + R.i(3), q0 = 2 + R.i(3), c = R.pick([1, -1]), od = [p0], ev = [q0]; let d = 1 + R.i(4); for (let i = 0; i < 4; i++) { od.push(od[i] + d); d += k; } for (let i = 0; i < 3; i++) ev.push(ev[i] * 2 + c); const s = []; for (let i = 0; i < 4; i++) s.push(od[i], ev[i]); const x = od[4]; return { s, x, w: [x - k, x + k, ev[3] * 2 + c, od[3] + od[3] - od[2]], e: `두 수열이 번갈아 나옵니다. 홀수 번째 수(${od.slice(0, 4).join(', ')})는 차이가 ${k}씩 커지고, 짝수 번째 수(${ev.join(', ')})는 앞의 수에 2를 곱하고 1을 ${c > 0 ? '더한' : '뺀'} 값입니다. 다음은 홀수 번째입니다.` }; }],
+    [3.3, 1.5, R => { const m = R.pick([2, 2, 3]), s = [1 + R.i(3), 1 + R.i(4)]; while (s.length < 6) s.push(m * s[s.length - 1] + s[s.length - 2]); const x = m * s[5] + s[4]; return { s, x, w: [m * s[5], m * s[5] + s[3], x - 1, (m + 1) * s[5]], e: `앞의 수에 ${m}을 곱하고 그 앞의 수를 더한 값이 다음 수입니다(${m}×${s[4]}+${s[3]}=${s[5]}).` }; }],
+    [3.6, 1.4, R => { const a = 1 + R.i(9); let d = 3 + R.i(5), q = 1 + R.i(2); const q0 = q, s = [a], D = []; for (let i = 0; i < 6; i++) { s.push(s[i] + d); D.push(d); d += q; q *= 2; } const x = s[6] + d; return { s, x, w: [s[6] + D[5] + D[5] - D[4], s[6] + 2 * D[5], x - q0, x + q0], e: `이웃한 수의 차이는 ${D.join(', ')}이고, 그 차이들의 차이가 ${D.slice(1).map((v, i) => v - D[i]).join(', ')}로 2배씩 커집니다. 다음 차이는 ${d}입니다.` }; }]
+  );
   function genSeries(lvl, R) {
     const g = SER[lvl][2](R), x = g.x;
     if (g.s.some(v => v < 0) || x <= 0 || x > 5000) throw new Error('range');
@@ -511,7 +548,7 @@
     fig += '</svg>';
     return { q: `정사각형 종이를 그림처럼 ${nf}번 접고 구멍을 뚫었습니다. 다시 펼치면 어떤 모양일까요?`, fig, opts: [ans, ...ds].map(H => C100(paper(H))), kind: 'fig5', exp: `펼칠 때마다 구멍이 접는 선을 기준으로 대칭 복사됩니다. 구멍 ${np}개 × ${2 ** nf} = ${np * 2 ** nf}개이고, 접는 선 가까이 뚫린 구멍은 펼친 뒤에도 그 접는 선 가까이에 짝을 이룹니다.` };
   }
-  function foldNet(cells) {
+  function foldNet(cells, full) {
     const key = c => c.join(','), map = new Map(cells.map((c, i) => [key(c), i])), st = new Array(cells.length);
     st[0] = { n: [0, 0, -1], e: [1, 0, 0], s: [0, 1, 0] }; const neg = v => v.map(x => -x || 0), q = [0];
     while (q.length) {
@@ -522,7 +559,7 @@
         q.push(j);
       }
     }
-    return st.map(s => s.n);
+    return full ? st : st.map(s => s.n);
   }
   function randNet(R) {
     for (let t = 0; t < 5000; t++) {
@@ -884,6 +921,22 @@
       return { A: g(X), B: g(cy(X)), C: g(Y), D: g(cy(Y)), ds: [g([b, c, a]), g([c, b, a]), g([a, c, b]), g([b, a, c]), g(Y)], e: '가장 안쪽 도형이 가장 바깥으로 나오고, 나머지 둘은 한 겹씩 안으로 들어갑니다. 색의 순서는 바뀌지 않습니다.' }; }],
     [2.1, 1.5, R => gridAnalogy(R, ['r90', 'l90', 'r180'], true)]
   ];
+  /* 최고 난도 유추 */
+  const GTD = { d1: '왼쪽 위에서 오른쪽 아래로 그은 대각선을 기준으로 뒤집은', d2: '오른쪽 위에서 왼쪽 아래로 그은 대각선을 기준으로 뒤집은' };
+  FA.push(
+    [2.5, 1.5, R => { const g = gridAnalogy(R, ['d1'], true), d2 = R.chance(.5) ? gridAnalogy(R, ['d2'], true) : null, h = d2 || g; h.e = `A를 ${GTD[d2 ? 'd2' : 'd1']} 다음 검은 칸과 흰 칸을 서로 바꾼 것이 B입니다. C에도 똑같이 적용합니다.`; return h; }],
+    [2.9, 1.5, R => {
+      const T = ['r90', 'l90', 'lr', 'tb'], S = [[1, 0], [2, 0], [0, 1], [0, 2]], SN = ['오른쪽', '왼쪽', '아래', '위'], ap = (M, t, v) => M.map(GT[t]).map(([x, y]) => [(x + v[0]) % 3, (y + v[1]) % 3]);
+      const all = Object.keys(GT).flatMap(t => ALL9.map(v => [t, v])), t = R.pick(T), si = R.i(4), v = S[si], A = asym(R, 4), C = asym(R, 4), B = gkey(ap(A, t, v)), D = gkey(ap(C, t, v));
+      if (gkey(A) === gkey(C) || all.some(([a, b]) => gkey(ap(A, a, b)) === B && gkey(ap(C, a, b)) !== D)) throw new Error('amb');
+      const ds = [ap(C, t, [0, 0]), ap(C, t, S[si ^ 1]), ...R.shuf(all).map(([a, b]) => ap(C, a, b))];
+      return { A: gsvg(A), B: gsvg(ap(A, t, v)), C: gsvg(C), D: gsvg(ap(C, t, v)), ds: ds.map(gsvg), e: `A를 ${GTN[t]} 다음 무늬 전체를 ${SN[si]}으로 한 칸 민 것이 B입니다. 가장자리를 넘어간 칸은 반대편으로 들어옵니다.` };
+    }],
+    [3.3, 1.5, R => {
+      const p = R.shuf(['circle', 'square', 'diamond', 'hexagon', 'pentagon', 'triangle']), X = p.slice(0, 3), Y = p.slice(3), out = L => [L[1], L[2], L[0]], inn = L => [L[2], L[0], L[1]], F = R.shuf(['o', 'g', 'f']), F2 = R.chance(.5) ? out(F) : inn(F), sw = R.chance(.5), fs = sw ? out : inn, fc = sw ? inn : out;
+      return { A: nest3(X, F), B: nest3(fs(X), fc(F)), C: nest3(Y, F2), D: nest3(fs(Y), fc(F2)), ds: [nest3(fs(Y), fs(F2)), nest3(fc(Y), fc(F2)), nest3(fs(Y), F2), nest3(Y, fc(F2)), nest3(fc(Y), fs(F2))], e: `도형과 색이 서로 반대로 움직입니다. ${sw ? '도형은 한 겹씩 바깥으로 나오고(가장 바깥 도형은 가장 안쪽으로), 색은 한 겹씩 안으로 들어갑니다(가장 안쪽 색은 가장 바깥으로).' : '도형은 한 겹씩 안으로 들어가고(가장 안쪽 도형은 가장 바깥으로), 색은 한 겹씩 바깥으로 나옵니다(가장 바깥 색은 가장 안쪽으로).'}` };
+    }]
+  );
   function genFigAnalogy(lvl, R) {
     const g = FA[lvl][2](R), seen = new Set([g.D]), ds = [];
     for (const d of g.ds) { if (!seen.has(d)) { seen.add(d); ds.push(d); } if (ds.length === 4) break; }
@@ -928,6 +981,28 @@
     return { P, odd, exp: '나머지 넷은 돌리면 서로 똑같이 겹쳐지는데, 이것만 좌우가 뒤집힌 모양이라 돌려서는 겹쳐지지 않습니다.' };
   }
   const OD = [[-1.8, FC[0]], [-1.3, FC[2]], [-0.8, FC[3]], [-0.3, FC[5]], [0.1, oddSides], [0.4, FC[4]], [0.7, FC[8]], [1.0, FC[6]], [1.4, oddMirror], [1.8, oddCross]];
+  /* 최고 난도 다른 하나 찾기 */
+  const dotsIn = (b, w, R) => { const n = b + w, fl = R.shuf([...Array(b).fill('f'), ...Array(w).fill('o')]), rows = n <= 3 ? [n] : n <= 6 ? [Math.ceil(n / 2), Math.floor(n / 2)] : [3, n - 6 || 1, 3].map((v, i) => n === 7 ? [2, 3, 2][i] : [3, 2, 3][i]); let i = 0; return rows.map((m, y) => range(m).map(x => shp('circle', 50 + (x - (m - 1) / 2) * 15, 50 + (y - (rows.length - 1) / 2) * 15, 5, fl[i++])).join('')).join(''); };
+  OD.push(
+    [2.2, R => { const M = asym(R, R.pick([4, 5])), odd = R.i(5), P = R.shuf(['id', 'r90', 'r180', 'l90']).map(t => gsvg(gmap(M, t))); P.splice(odd, 0, gsvg(gmap(M, R.pick(['lr', 'tb', 'd1', 'd2'])))); return { P, odd, exp: '나머지 넷은 같은 무늬를 90°씩 돌린 것인데, 이것만 뒤집힌 무늬라 돌려서는 겹쳐지지 않습니다.' }; }],
+    [2.6, R => {
+      const j = R.pick([1, 2, 3]), odd = R.i(5), L = R.shuf(range(8)).slice(0, 5), hand = (a, l, tip) => `<g transform="rotate(${a} 50 50)"><line class="sg" x1="50" y1="50" x2="50" y2="${50 - l}"/>${tip}</g>`;
+      return { P: L.map((a, i) => { const k = i === odd ? -j : j; return `<circle class="gl2" cx="50" cy="50" r="42" fill="none" style="stroke:var(--mid)" stroke-width="1.5"/>` + hand(a * 45, 28, '<polygon class="ff" points="50,12 43,25 57,25"/>') + hand((a + k) * 45, 20, '<circle class="ff" cx="50" cy="29" r="6"/>') + '<circle class="ff" cx="50" cy="50" r="3.5"/>'; }), odd, exp: `나머지는 화살표에서 시계 방향으로 ${j * 45}° 간 곳에 둥근 바늘이 있습니다. 이것만 반시계 방향으로 ${j * 45}° 간 곳에 있습니다.` };
+    }],
+    [2.9, R => {
+      const odd = R.i(5), ns = R.shuf([4, 5, 6, 7, 8]), it = ns.map((n, i) => { const t = i === odd ? n + R.pick([1, -1]) : n; if (t > 8) throw new Error('n'); const b = 1 + R.i(t - 1); return [n, b, t - b]; }), more = it.filter(x => x[1] > x[2]).length, eq = it.filter(x => x[1] === x[2]).length;
+      if (more === 1 || more === 4 || eq === 1 || new Set(it.map(x => x[1])).size < 3) throw new Error('hint');
+      const [n, b, w] = it[odd];
+      return { P: it.map(([n, b, w]) => ngon(n, 43, n % 2 ? -90 : n === 4 ? 45 : 180 / n, 'o') + dotsIn(b, w, R)), odd, exp: `나머지는 안에 든 점의 수(검은 점과 흰 점을 합친 수)가 도형의 변의 수와 같습니다. 이것만 변은 ${n}개인데 점은 ${b + w}개입니다.` };
+    }],
+    [3.2, R => {
+      const odd = R.i(5), it = [], seen = new Set();
+      for (let i = 0; i < 5; i++) { let o, q, d, t = 0; do { o = 5 + R.i(4); q = 3 + R.i(4); d = o - q + (i === odd ? R.pick([1, -1]) : 0); if (++t > 99) throw new Error('d'); } while (d < 1 || d > 5 || o - q < 1 || seen.has(o + '_' + q)); seen.add(o + '_' + q); it.push([o, q, d]); }
+      const v = k => it.map(x => x[k]); if ([0, 1, 2].some(k => v(k).filter(x => x === v(k)[odd]).length < 2)) throw new Error('hint');
+      const [o, q, d] = it[odd], a0 = R.i(12) * 30;
+      return { P: it.map(([o, q, d], i) => ngon(o, 45, o % 2 ? -90 : 180 / o, 'o') + ngon(q, 13, q % 2 ? -90 : q === 4 ? 45 : 0, 'g') + range(d).map(j => { const a = (a0 + i * 50 + j * 360 / d) * Math.PI / 180; return shp('circle', 50 + 26 * Math.cos(a), 50 + 26 * Math.sin(a), 4.5, 'f'); }).join('')), odd, exp: `나머지는 바깥 도형의 변의 수에서 안쪽 도형의 변의 수를 뺀 값이 점의 수와 같습니다. 이것만 ${o}−${q}=${o - q}인데 점은 ${d}개입니다.` };
+    }]
+  );
   function genOdd(lvl, R) { const g = OD[lvl][1](R), opts = g.P.map((p, i) => C100(p) + `<i hidden>${i}</i>`); return { q: '다섯 개 중 규칙이 다른 하나를 고르세요.', fig: '', opts, kind: 'fig5', ansVal: opts[g.odd], exp: g.exp }; }
 
   /* ---------- 전개도를 접은 정육면체 고르기 ---------- */
@@ -949,6 +1024,41 @@
       exp: `접으면 서로 마주 보는 면은 ${pairs}입니다. 마주 보는 면은 한 그림에 함께 보일 수 없습니다. ${can ? '남은 보기는 한 꼭짓점에 모인 세 면의 도는 순서까지 전개도와 맞아야 합니다.' : isM ? '정답은 세 면이 한 꼭짓점에 모이기는 하지만, 도는 순서가 전개도와 반대라서 만들 수 없습니다.' : '정답은 마주 보는 두 면이 함께 보여서 만들 수 없습니다.'}` };
   }
   const NT = [[-1.4, R => genNet(1, R)], [-0.9, R => genCubeNet(true, true, 0, R)], [-0.4, R => genNet(2, R)], [0.1, R => genCubeNet(true, false, 0, R)], [0.6, R => genCubeNet(false, true, 1, R)], [1.0, R => genNet(3, R)], [1.5, R => genCubeNet(false, false, 1, R)], [1.9, R => genCubeNet(false, true, 3, R)]];
+
+  /* 최고 난도 전개도: 그림의 방향까지 맞아야 합니다 */
+  const DSY = {
+    arrow: '<polygon class="ff" points="50,16 76,46 59,46 59,84 41,84 41,46 24,46"/>',
+    tee: '<path class="ff" d="M22 22 H78 V40 H59 V80 H41 V40 H22 Z"/>',
+    ell: '<path class="ff" d="M28 20 H46 V62 H76 V80 H28 Z"/>',
+    half: '<path class="ff" d="M22 58 A28 28 0 0 1 78 58 Z"/>',
+    tri: '<polygon class="ff" points="22,22 78,22 22,78"/>',
+    pin: '<circle class="ff" cx="50" cy="30" r="13"/><rect class="ff" x="44" y="36" width="12" height="46"/>'
+  };
+  // 보이는 세 면의 바깥 방향과 그림의 가로(u)·세로(w) 축: 위, 왼쪽 앞, 오른쪽 앞
+  const VF = [[[0, 0, 1], [0, 1, 0], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, -1]], [[1, 0, 0], [0, 1, 0], [0, 0, -1]]];
+  const veq = (a, b) => a.every((x, i) => x === b[i]), vneg = a => a.map(x => -x || 0);
+  function dirViews(st) {
+    ROTS = ROTS || cubeRots(); const z = v => v.map(x => x || 0);
+    return ROTS.map(M => VF.map(([n, u, w]) => { const f = st.findIndex(c => veq(z(mv(M, c.n)), n)), e = z(mv(M, st[f].e)); return [f, veq(e, u) ? 0 : veq(e, w) ? 1 : veq(e, vneg(u)) ? 2 : 3]; }));
+  }
+  function dirCube(v, sy) {
+    const face = (O, u, w, [f, k], cls) => `<polygon class="${cls}" points="${[O, [O[0] + u[0], O[1] + u[1]], [O[0] + u[0] + w[0], O[1] + u[1] + w[1]], [O[0] + w[0], O[1] + w[1]]].map(p => p.map(f1).join(',')).join(' ')}"/><g transform="matrix(${u[0] / 100} ${u[1] / 100} ${w[0] / 100} ${w[1] / 100} ${O[0]} ${O[1]})"><g transform="rotate(${k * 90} 50 50)">${DSY[sy[f]]}</g></g>`;
+    return C100(face([16, 31], [34, -19], [34, 19], v[0], 'cf0') + face([16, 31], [34, 19], [0, 38], v[1], 'cf1') + face([50, 50], [34, -19], [0, 38], v[2], 'cf2'));
+  }
+  function genDirNet(p, R) {
+    const cells = p === 0 ? [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]] : randNet(R).cells, st = foldNet(cells, true), sy = R.shuf(Object.keys(DSY)), tr = range(6).map(() => R.i(4));
+    // tr: 전개도 칸마다 그림을 미리 돌려 놓은 정도
+    const V = R.shuf(dirViews(st)).map(v => v.map(([f, k]) => [f, (k + tr[f]) % 4])), key = v => v.map(x => x.join('')).join('|'), ok = new Set(V.map(key)), corner = v => v.map(x => x[0]).sort().join('');
+    const good = [], gc = new Set(); for (const v of V) if (!gc.has(corner(v))) { gc.add(corner(v)); good.push(v); }
+    const twist = (v, n) => { const i = R.shuf([0, 1, 2]).slice(0, n); return v.map(([f, k], j) => i.includes(j) ? [f, (k + 1 + R.i(3)) % 4] : [f, k]); }, mir = v => [v[0], v[2], v[1]];
+    const can = p < 2, src = R.shuf(good), B = can ? [twist(src[0], 1), twist(src[1], 1), p === 1 ? twist(good[0], 1) : mir(src[2])] : [twist(good[3], 1)];
+    if (B.some(v => ok.has(key(v))) || new Set(B.map(key)).size < B.length) throw new Error('dir');
+    const opts = can ? [good[0], ...B] : [B[0], ...good.slice(0, 3)], z = 34, pd = 5, w = Math.max(...cells.map(c => c[0])) + 1, h = Math.max(...cells.map(c => c[1])) + 1;
+    const fig = `<svg class="net" viewBox="0 0 ${w * z + 2 * pd} ${h * z + 2 * pd}" style="width:min(100%,${Math.round((w * z + 10) * 1.6)}px)" role="img" aria-label="정육면체 전개도">${cells.map(([x, y], i) => `<rect class="nt" x="${pd + x * z}" y="${pd + y * z}" width="${z}" height="${z}"/><svg x="${pd + x * z}" y="${pd + y * z}" width="${z}" height="${z}" viewBox="0 0 100 100"><g transform="rotate(${tr[i] * 90} 50 50)">${DSY[sy[i]]}</g></svg>`).join('')}</svg>`;
+    return { q: `이 전개도를 그림이 바깥으로 오게 접었을 때 만들 수 ${can ? '있는' : '없는'} 정육면체는? 그림의 방향도 맞아야 합니다.`, fig, opts: opts.map(v => dirCube(v, sy)), kind: 'fig',
+      exp: can ? '어느 면이 만나는지뿐 아니라 그림이 향하는 방향까지 전개도와 맞는 것은 이것 하나입니다. 나머지는 한 면의 그림이 돌아가 있거나 면의 순서가 반대입니다.' : '이 정육면체는 세 면의 자리는 맞지만 한 면의 그림이 돌아가 있어, 이 전개도로는 만들 수 없습니다. 나머지 셋은 방향까지 모두 맞습니다.' };
+  }
+  NT.push([2.3, R => genNet(4, R)], [2.7, R => genDirNet(0, R)], [3.1, R => genDirNet(1, R)], [3.4, R => genDirNet(2, R)]);
 
   const SUBS = {
     MR: { name: '행렬 추론', idx: 'FR', kind: 'cat', lim: 90, short: '행렬', what: '3×3 그림에서 가로·세로 규칙을 찾아 빈칸을 채웁니다.', L: MX.map((m, i) => ({ b: m[0], a: m[1], c: 1 / 8, g: R => genMatrix(i, R) })) },
@@ -977,7 +1087,7 @@
     A5: { name: '도형 유추', idx: 'FA', kind: 'cat', lim: 75, short: '유추', what: 'A가 B로 바뀐 규칙을 찾아 C에 똑같이 적용합니다.', L: FA.map((m, i) => ({ b: m[0], a: m[1], c: .2, g: R => genFigAnalogy(i, R) })) },
     O5: { name: '다른 하나 찾기', idx: 'OD', kind: 'cat', lim: 60, short: '다른 하나', what: '다섯 도형 중 혼자만 규칙이 다른 하나를 찾습니다.', L: OD.map((m, i) => ({ b: m[0], a: 1.4, c: .2, g: R => genOdd(i, R) })) },
     S5: { name: '수열 추론', idx: 'NS', kind: 'cat', lim: 75, short: '수열', what: '수가 바뀌는 규칙을 찾아 다음 수를 고릅니다.', L: SER.map((m, i) => ({ b: m[0], a: m[1], c: .2, g: R => genSeries(i, R) })) },
-    N5: { name: '전개도 접기', idx: 'CN', kind: 'cat', lim: 80, short: '전개도', what: '전개도를 머릿속에서 접어 어떤 정육면체가 되는지 찾습니다.', L: NT.map((m, i) => ({ b: m[0], a: 1.4, c: i % 2 || i === 4 || i === 6 ? .25 : .2, g: m[1] })) }
+    N5: { name: '전개도 접기', idx: 'CN', kind: 'cat', lim: 80, short: '전개도', what: '전개도를 머릿속에서 접어 어떤 정육면체가 되는지 찾습니다.', L: NT.map((m, i) => ({ b: m[0], a: 1.4, c: i % 2 || i === 4 || i === 6 || i === 10 ? .25 : .2, g: m[1] })) }
   };
   // 지금 쓰는 검사 구성(링크 버전 5). 다섯 유형을 두세 바퀴 돌며 번갈아 냅니다.
   // blk는 순서대로 나오는 묶음의 문항 수, n은 유형별 합계입니다. 최근에 나온 규칙은 다시 내지 않습니다(uniq).
@@ -1044,9 +1154,17 @@
     const th = mine.length >= 2 ? eap(mine, psd).t : all.length ? eap(all, psd).t : t0;
     const target = log.length === 0 ? t0 : th;
     const used = log.filter(r => r.sub === sub).map(r => r.lvl), last = used[used.length - 1];
+    if (pl.uniq) {
+      // 지금 구성: 같은 유형에서 맞히면 더 어려운 문제, 틀리면 더 쉬운 문제로 갑니다. 연달아 맞히거나 틀리면 더 크게 움직입니다.
+      const T = log.filter(r => r.sub === sub), e = T[T.length - 1]; let run = 0; for (let i = T.length - 1; i >= 0 && T[i].ok === e.ok; i--) run++;
+      const goal = (all.length ? eap(all, psd).t : t0) + (e ? (e.ok ? 1 : -1) * Math.min(1.4, .3 * run) : 0), lb = e && L[e.lvl].b, near = L.map((it, i) => ({ i, b: it.b, v: Math.abs(it.b - goal) }));
+      let c2 = e ? near.filter(x => e.ok ? x.b > lb : x.b < lb) : near;
+      if (!c2.length) c2 = near.filter(x => !used.slice(-2).includes(x.i));
+      c2.sort((x, y) => x.v - y.v);
+      return (c2.length > 1 && R.f() < .35 ? c2[1] : c2[0]).i;
+    }
     let cand = L.map((it, i) => ({ i, v: info(it, target) }));
     if (SUBS[sub].bank) cand = cand.filter(x => !used.includes(x.i));
-    else if (pl.uniq) { const rec = used.slice(-(L.length - 4)); cand = cand.filter(x => !rec.includes(x.i)); }
     else if (cand.length > 2) cand = cand.filter(x => x.i !== last);
     cand.sort((a, b) => b.v - a.v);
     return (cand.length > 1 && R.f() < .35 ? cand[1] : cand[0]).i;
@@ -1118,5 +1236,5 @@
 
   root.IQE_dih = dihOpts;
   root.IQE = { RNG, SUBS, PLAN, PLAN2, PLAN3, PLAN4, KEYS5, planOf, wstart, IDX, AGES, AGEOFF, CLS, cls, makeItem, nextLevel, score, eap, P3, Phi, shp, C100, matrixSVG, cellSVG, wmSeq, wmKey, wmSpan, glyphs, glyphSVG, ssTrial, info,
-    _t: { MX, SER, ROT, predictions, genMatrix, genSeries, genOrder, genSyl, genTT, genFold, genNet, foldNet, polyo, DIH, normKey, sylModels, stEval, allStatements, ttEval, AN, LSEG } };
+    _t: { foldNet, randNet, dirViews, MX, SER, ROT, predictions, genMatrix, genSeries, genOrder, genSyl, genTT, genFold, genNet, foldNet, polyo, DIH, normKey, sylModels, stEval, allStatements, ttEval, AN, LSEG } };
 })(typeof window !== 'undefined' ? window : globalThis);

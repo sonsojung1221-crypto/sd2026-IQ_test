@@ -36,7 +36,7 @@
     let nm = [...new TextEncoder().encode((T.name || '').slice(0, 20))]; if (nm.length > 60) nm = []; b.push(nm.length, ...nm);
     // 버전 4부터: 수준 5비트(32단계)와 응답 3비트. 응답이 없으면 응답 칸에 시간 초과 여부를 넣습니다.
     const v4 = T.pv >= 4;
-    for (const r of T.log) { const nul = r.resp === null, rp = nul ? (r.to ? 1 : 0) : r.resp; b.push(v4 ? (r.lvl & 31) | ((rp & 7) << 5) : (r.lvl & 15) | (((nul ? 0 : r.resp) & 7) << 4) | (r.to ? 128 : 0), Math.min(127, Math.round(r.rt / 500)) | (nul ? 128 : 0)); }
+    for (const r of T.log) { const nul = r.resp === null, rp = nul ? (r.to ? 1 : 0) : r.resp; b.push(v4 ? (r.lvl & 31) | ((rp & 7) << 5) : (r.lvl & 15) | (((nul ? 0 : r.resp) & 7) << 4) | (r.to ? 128 : 0), Math.min(127, Math.floor(r.rt / 500)) | (nul ? 128 : 0)); }
     for (const s of E.planOf(T).order) {
       const D = SUBS[s];
       if (D.kind === 'wm') { const t = (T.res[s] && T.res[s].trials) || []; let bits = 0; t.forEach((x, i) => { if (x.ok) bits |= 1 << i; }); b.push(t.length, bits >> 8 & 255, bits & 255); }
@@ -77,7 +77,7 @@
   const rootPath = () => location.pathname.replace(/\/r\/[^]*$/, '/').replace(/[^/]*$/, '');
   const pathMode = () => document.documentElement.dataset.share === 'path' && /^https?:$/.test(location.protocol);
   // 저장 주소: Cloudflare에서는 같은 사이트, 다른 곳(GitHub Pages)에서는 iq-api 메타 태그에 적힌 주소.
-  const apiBase = () => { if (pathMode()) return location.origin + rootPath(); const u = ((document.querySelector('meta[name=iq-api]') || {}).content || '').trim(); return /^https?:\/\//.test(u) && /^https?:$/.test(location.protocol) ? u.replace(/\/*$/, '/') : ''; };
+  const apiBase = () => { if (pathMode()) return document.documentElement.dataset.db ? location.origin + rootPath() : ''; const u = ((document.querySelector('meta[name=iq-api]') || {}).content || '').trim(); return /^https?:\/\//.test(u) && /^https?:$/.test(location.protocol) ? u.replace(/\/*$/, '/') : ''; };
   if (apiBase()) document.documentElement.setAttribute('data-save', '');
   const linkOf = (T, iq) => pathMode() ? `${location.origin}${rootPath()}r/${iq}/${pack(T)}` : baseURL() + '#r-' + pack(T);
 
@@ -95,7 +95,7 @@
   }
   function ask(t, p, yes) { $('#mt').textContent = t; $('#mp').textContent = p; $('#myes').textContent = yes; $('#modal').hidden = false; $('#myes').focus(); return new Promise(r => { resolver = r; }); }
   function closeModal(v) { $('#modal').hidden = true; if (resolver) { const r = resolver; resolver = null; r(v); } }
-  function layout(ph) { $('#intro').hidden = ph !== 'intro'; $('#info').hidden = ph !== 'intro'; $('#plate').hidden = ph !== 'intro'; $('#mast').hidden = ph === 'run'; $('#run').hidden = ph !== 'run'; $('#result').hidden = ph !== 'result'; $('#foot').hidden = ph === 'run'; }
+  function layout(ph) { $('#intro').hidden = ph !== 'intro'; $('#info').hidden = ph !== 'intro'; $('#plate').hidden = ph !== 'intro'; $('#zoow').hidden = ph !== 'intro'; $('#mast').hidden = ph === 'run'; $('#run').hidden = ph !== 'run'; $('#result').hidden = ph !== 'result'; $('#foot').hidden = ph === 'run'; }
   function show() {
     stopAll(); view = ''; shared = null;
     layout(S.phase);

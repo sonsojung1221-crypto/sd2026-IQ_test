@@ -156,7 +156,7 @@ export default {
     }
 
     let rw = new HTMLRewriter()
-      .on('html', setAttr('data-share', 'path'))
+      .on('html', { element(e) { e.setAttribute('data-share', 'path'); if (env.DB) e.setAttribute('data-db', '1'); } })
       .on('meta[property="og:image"]', setAttr('content', image))
       .on('head', { element(e) { e.append(`<meta property="og:url" content="${link}"><link rel="canonical" href="${o}/">`, { html: true }); } });
     if (m) {
