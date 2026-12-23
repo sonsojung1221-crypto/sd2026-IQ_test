@@ -215,7 +215,7 @@
   function wmInput(id, D, seq, prac) {
     view = 'wmin'; wmIn = { id, D, seq, prac, v: [] };
     const hint = D.mode === 'f' ? '본 순서대로' : D.mode === 'b' ? '거꾸로' : '작은 수부터';
-    $('#run').querySelector('.tst').innerHTML = `<p class="q" style="text-align:center">숫자 ${seq.length}개를 <b>${hint}</b> 입력하세요</p><div class="slots" id="slots"></div><div class="fb" id="fb"></div><div class="kp" id="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="sm" data-k="del">지우기</button><button type="button" class="sm" data-k="clr">처음부터</button><button type="button" class="act" data-k="ok" disabled>확인</button></div>`;
+    $('#run').querySelector('.tst').innerHTML = `<p class="q" style="text-align:center">숫자 ${seq.length}개를 <b>${hint}</b> 입력하세요</p><div class="slots" id="slots"></div><div class="fdb" id="fb"></div><div class="kp" id="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="sm" data-k="del">지우기</button><button type="button" class="sm" data-k="clr">처음부터</button><button type="button" class="act" data-k="ok" disabled>확인</button></div>`;
     wmDraw();
   }
   function wmDraw() { const w = wmIn; $('#slots').innerHTML = w.seq.map((_, i) => `<i class="${i < w.v.length ? 'on' : ''}">${w.v[i] ?? ''}</i>`).join(''); $('#kp [data-k=ok]').disabled = w.v.length !== w.seq.length; }
@@ -255,10 +255,10 @@
     const p = ps, seed = hs(S.seed, p.id.charCodeAt(0), p.n, p.prac ? 3 : 1);
     if (p.D.task === 'search') {
       const t = E.ssTrial(seed, 12); p.ans = t.yes;
-      $('#psa').innerHTML = `<div class="ss"><div class="tg2" aria-label="찾을 기호">${t.t.map(i => E.glyphSVG(p.G[i])).join('')}</div><div class="sr" aria-label="찾아볼 곳">${t.s.map(i => E.glyphSVG(p.G[i])).join('')}</div></div><div class="yn"><button type="button" class="btn pri" data-a="1">있다</button><button type="button" class="btn line" data-a="0">없다</button></div><div class="fb" id="fb"></div>`;
+      $('#psa').innerHTML = `<div class="ss"><div class="tg2" aria-label="찾을 기호">${t.t.map(i => E.glyphSVG(p.G[i])).join('')}</div><div class="sr" aria-label="찾아볼 곳">${t.s.map(i => E.glyphSVG(p.G[i])).join('')}</div></div><div class="yn"><button type="button" class="btn pri" data-a="1">있다</button><button type="button" class="btn line" data-a="0">없다</button></div><div class="fdb" id="fb"></div>`;
     } else {
       const R = E.RNG(seed); let d; do { d = 1 + R.i(9); } while (d === p.last); p.last = d; p.ans = d - 1;
-      $('#psa').innerHTML = `<p class="cdq">${d}</p><div class="cdp">${p.pal.map(k => `<button type="button" data-a="${k}" aria-label="기호 ${k + 1}">${E.glyphSVG(p.G[k])}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+      $('#psa').innerHTML = `<p class="cdq">${d}</p><div class="cdp">${p.pal.map(k => `<button type="button" data-a="${k}" aria-label="기호 ${k + 1}">${E.glyphSVG(p.G[k])}</button>`).join('')}</div><div class="fdb" id="fb"></div>`;
     }
   }
   function psAnswer(a) {
@@ -293,14 +293,30 @@
   }
 
   /* ---------- 결과 ---------- */
+  // 관련 논문: 첫 화면과 결과의 '점수를 낸 방법'에 같이 씁니다.
+  const REFS = [
+    ['행렬 추론', 'Carpenter, Just, Shell (1990)', 'What one intelligence test measures: A theoretical account of the processing in the Raven Progressive Matrices Test', 'Psychological Review, 97, 404–431', 'https://kilthub.cmu.edu/articles/journal_contribution/What_one_intelligence_test_measures_A_theoretical_account_of_the_processing_in_the_Raven_Progressive_Matrices_Test/6619121', '레이븐스 행렬 문제를 풀 때 어떤 규칙과 사고 과정이 필요한지 분석한 연구'],
+    ['행렬, 수열', 'Condon, Revelle (2014)', 'The international cognitive ability resource: Development and initial validation of a public-domain measure', 'Intelligence', 'https://personality-project.org/revelle/publications/condon.icar.14.pdf', '행렬과 수열 등을 온라인으로 재는 공개용 인지능력 검사를 만들고 검증한 연구'],
+    ['전개도 접기', 'Shepard, Feng (1972)', 'A chronometric study of mental paper folding', 'Cognitive Psychology, 3, 228–243', 'https://doi.org/10.1016/0010-0285(72)90005-9', '펼친 도형을 머릿속으로 접는 데 걸리는 시간을 잰 연구'],
+    ['점수 계산', 'Bock, Mislevy (1982)', 'Adaptive EAP estimation of ability in a microcomputer environment', 'Applied Psychological Measurement, 6, 431–444', 'https://doi.org/10.1177/014662168200600405', '적응형 검사에서 실력을 추정하는 방법(EAP)을 다룬 연구'],
+    ['응답 신뢰도', 'Drasgow, Levine, Williams (1985)', 'Appropriateness measurement with polychotomous item response models and standardized indices', 'British Journal of Mathematical and Statistical Psychology, 38, 67–86', 'https://www.scilit.net/publications/e5847b40271f38bd0d51bc9aa1baef15', '응답 패턴이 자연스러운지 보는 지수(lz)를 다룬 연구'],
+    ['나이 보정', 'Hartshorne, Germine (2015)', 'When does cognitive functioning peak? The asynchronous rise and fall of different cognitive abilities across the life span', 'Psychological Science, 26, 433–443', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4441622/', '인지능력마다 가장 높은 나이가 다르다는 것을 보인 연구'],
+  ];
+  const refList = () => `<ul class="refs">${REFS.map(([k, who, t, j, u, d]) => `<li><b>${k}</b><div><p>${d}</p><p class="rf">${who}. <a href="${u}" target="_blank" rel="noopener" lang="en">${t}</a>. ${j}.</p></div></li>`).join('')}</ul>
+    <p class="rnote">문제 형식과 계산 방식의 바탕이 되는 연구입니다. 이 사이트의 문제, 난이도, 나이대별 보정값은 논문에서 그대로 가져온 것이 아니라 따로 정한 값이며, 이 연구들이 이 검사를 검증한 것도 아닙니다.</p>`;
+  if ($('#refs')) $('#refs').innerHTML = refList();
+  // 이론상 분포에서 IQ가 정확히 v인 사람의 비율(%). 1점 간격 기준.
+  const DENS = v => 100 / (15 * Math.sqrt(2 * Math.PI)) * Math.exp(-(((v - 100) / 15) ** 2) / 2);
+  const densT = v => { const d = DENS(v); return d < .01 ? '0.01% 미만' : `약 ${d.toFixed(d < 1 ? 2 : 1)}%`; };
   function bell(id, o) {
     const s = $(id); if (!s) return;
     const draw = () => {
       const W = s.clientWidth, H = s.clientHeight; if (W < 20 || H < 20) return;
-      const has = o.score != null, L = 14, Rr = 14, T = has ? 42 : 26, B = 30, a = 55, b = 145, cl = v => Math.min(b, Math.max(a, v)), big = W >= 560;
+      const has = o.score != null, L = has ? 40 : 14, Rr = 14, T = has ? 42 : 26, B = 30, a = 55, b = 145, cl = v => Math.min(b, Math.max(a, v)), big = W >= 560;
       const X = v => L + (cl(v) - a) / (b - a) * (W - L - Rr), base = H - B, Y = v => base - Math.exp(-(((v - 100) / 15) ** 2) / 2) * (base - T);
       let line = ''; for (let v = a; v <= b + 1e-9; v += .5) line += (v === a ? 'M' : 'L') + X(v).toFixed(1) + ' ' + Y(v).toFixed(1);
       let out = '';
+      if (has) out += [0, 1, 2].map(t => { const y = base - t / DENS(100) * (base - T); return `${t ? `<line x1="${L}" x2="${W - Rr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:var(--rule)" stroke-width="1"/>` : ''}<text x="${L - 8}" y="${(y + 4.5).toFixed(1)}" text-anchor="end">${t}%</text>`; }).join('');
       if (has) { const cut = cl(o.score); let area = `M${X(a).toFixed(1)} ${base}`; for (let v = a; v <= cut; v += .5) area += `L${X(v).toFixed(1)} ${Y(v).toFixed(1)}`; area += `L${X(cut).toFixed(1)} ${Y(cut).toFixed(1)}L${X(cut).toFixed(1)} ${base}Z`; out += `<path d="${area}" style="fill:var(--act);fill-opacity:.14"/>`; }
       if (o.regions) {
         out += [70, 85, 100, 115, 130].map(t => `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(t).toFixed(1)}" y2="${base}" style="stroke:var(--rule)" stroke-width="1"/>`).join('');
@@ -374,47 +390,41 @@
       <section class="rcard"><div class="rw">
         <div class="rtop"><b>${who}</b><span>${plan.name}, ${ageL}, ${ymd(T.start)}</span></div>
         <div class="rgrid">
-          <div><p class="iqv dsp" aria-label="IQ ${F.score}">${F.score}</p><p class="verdict">${F.cls}. 같은 나이대 ${topT(F.pct)}.</p><p class="cirow">95% 신뢰구간 ${F.lo}–${F.hi}${T.mode === 'mini' ? '. 5분 검사라 범위가 넓어요' : ''}</p>
+          <div><p class="iqv dsp" aria-label="IQ ${F.score}">${F.score}</p><p class="verdict">${F.cls}. 같은 나이대 기준 ${topT(F.pct)}(추정).</p><p class="cirow">95% 신뢰구간 ${F.lo}–${F.hi}${T.mode === 'mini' ? '. 5분 검사라 범위가 넓어요' : ''}</p>
             <div class="rtype"><i style="background:${TT.bg}">${Z.charSVG(TT.k)}</i><div><b>${TT.name}</b><span>${TT.line}</span><small>IQ ${TT.range} 구간의 결과 동물</small></div></div></div>
           ${radar(IX, KEYS)}
         </div>
-        <div class="rfig"><svg id="curve" role="img" aria-label="평균 100, 표준편차 15 정규분포에서 IQ ${F.score}의 위치"></svg></div>
+        <div class="rfig"><svg id="curve" role="img" aria-label="평균 100, 표준편차 15 정규분포에서 IQ ${F.score}의 위치. 세로축은 점수별 인구 비율"></svg></div>
+        <p class="rcap">세로축은 딱 그 점수인 사람의 비율입니다. IQ ${F.score}인 사람은 ${densT(F.score)}입니다. 실제 응시자를 모은 기록이 아니라 평균 100, 표준편차 15로 정한 이론상 분포입니다.</p>
         <div class="share">${shareBox}</div>
-      </div></section>
-      <section class="rsec"><div class="two">
-        <div><h2 class="dsp">${v5 ? 'IQ 점수' : '합산 점수'}</h2><p class="sub">${v5 ? '' : '일반능력지수는 추론 세 능력을, 인지효율지수는 작업기억과 처리속도를 합친 점수입니다. '}같은 나이대 100명이 함께 보면 대략 ${rank}번째에 해당합니다.</p>
-          <div class="scroll"><table class="tbl"><thead><tr><th>점수</th><th class="n">점수</th><th class="n">신뢰구간</th><th class="n">백분위</th><th>분류</th></tr></thead><tbody>${tr('전체 IQ', `다섯 ${nw}`, F)}${v5 ? KEYS.map(k => tr(IDX[k].name, R.subs[plan.order.find(s => SUBS[s].idx === k)].raw + ' 정답', IX[k])).join('') : tr('일반능력지수', '추론 세 능력', G) + tr('인지효율지수', '작업기억, 처리속도', C)}</tbody></table></div></div>
-        <div><h2 class="dsp">응답 신뢰도</h2><p class="sub">${flags.length ? '<span class="warnc">해석할 때 주의가 필요합니다.</span>' : '정상 범위입니다.'}</p><dl class="vl">
-          <div><dt>걸린 시간</dt><dd>${mmss(used)}</dd></div><div><dt>시간 초과 문제</dt><dd>${R.timeouts}개</dd></div><div><dt>2.5초 안에 답한 문제</dt><dd>${R.rapid}개</dd></div>
-          ${v5 ? '' : `<div><dt>속도 과제 오류율</dt><dd>${Math.round(R.psErr * 100)}%</dd></div>`}<div><dt>응답 일관성 (l<sub>z</sub>)</dt><dd class="${R.lz < -1.65 ? 'warnc' : ''}">${R.lz.toFixed(2)}</dd></div></dl></div>
       </div></section>
       <section class="rsec"><h2 class="dsp">${nw}별 점수</h2><p class="sub">점은 점수, 옅은 막대는 95% 신뢰구간, 회색 띠는 평균 범위(90–110)입니다. 강점과 약점은 자기 평균과 비교해 통계적으로 의미 있는 차이만 표시합니다.</p>
         <div class="prow hd"><div class="pn"></div><div class="scl">${[70, 85, 100, 115, 130].map(t => `<span style="left:${scl(t, 55, 145)}">${t}</span>`).join('')}</div><div class="pv"></div></div>
         ${KEYS.map(k => { const x = IX[k], d = disc[k]; return `<div class="prow"><div class="pn">${icon(k)}<span><b>${IDX[k].full}${d.sw ? `<span class="tag ${d.sw}">${d.sw === 'S' ? '강점' : '약점'}</span>` : ''}</b><small>${x.cls}, 백분위 ${pctT(x.pct)}, ${x.lo}–${x.hi}</small></span></div>${track(x.score, x.lo, x.hi, 55, 145, 90, 110)}<div class="pv">${x.score}</div></div>`; }).join('')}
       </section>
-      ${v5 ? '' : `<section class="rsec"><h2 class="dsp">세부 과제 점수</h2><p class="sub">평균 10, 표준편차 3인 환산점수(1–19)입니다. 회색 띠는 평균 범위(8–12)입니다.</p>
-        <div class="prow hd"><div class="pn"></div><div class="scl">${[1, 4, 7, 10, 13, 16, 19].map(t => `<span style="left:${scl(t, 1, 19)}">${t}</span>`).join('')}</div><div class="pv"></div></div>${subRows}
-      </section>`}
-      <section class="rsec"><div class="two">
-        <div class="txt"><h2 class="dsp">해석</h2>
+      <section class="rsec txt"><h2 class="dsp">해석</h2>
           <p>전체 IQ는 ${F.score}로 '${F.cls}' 범위이고, ${ageL} 기준 백분위 ${pctT(F.pct)}입니다. 측정 오차를 고려하면 실제 수준은 95% 확률로 ${F.lo}–${F.hi} 사이에 있습니다.</p>
-          <p>${p2}</p><p>${p3}</p><p>${p4}</p></div>
-        <div><h2 class="dsp">${nw} 간 차이</h2><p class="sub">각 ${nw}이 다섯 ${nw}의 평균과 얼마나 다른지, 그 차이가 우연을 넘는지 봅니다.</p>
-          <div class="scroll"><table class="tbl"><thead><tr><th>${nw}</th><th class="n">평균과 차이</th><th class="n">기준</th><th>판정</th></tr></thead><tbody>${R.disc.map(d => `<tr><td>${IDX[d.k].name}</td><td class="n">${d.d > 0 ? '+' : ''}${d.d.toFixed(1)}</td><td class="n">±${d.crit.toFixed(1)}</td><td>${d.sw === 'S' ? '강점' : d.sw === 'W' ? '약점' : '차이 없음'}</td></tr>`).join('')}</tbody></table></div></div>
-      </div></section>
-      <section class="rsec"><div class="two">
-        <div class="method"><h2 class="dsp">점수를 낸 방법</h2>
-          <p>추론 과제는 3모수 문항반응이론으로 실력을 추정하면서, 매번 그 추정치에서 가장 많은 정보를 주는 난이도의 문제를 골랐습니다. 문제는 검사 코드 ${T.seed.toString(36).toUpperCase()}에 따라 만들어져서 같은 코드면 같은 문제가 다시 나옵니다.</p>
-          ${v5 ? '<p>전체 IQ는 모든 문항의 정답 여부와 난이도를 합쳐 한 번에 추정했고, 유형별 점수는 그 유형의 문항만으로 추정했습니다. 유형별 문항 수가 적어 오차 범위가 넓습니다. 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>' : '<p>작업기억은 통과한 시행 수로 기억 폭을, 처리속도는 맞힌 수에서 틀린 수를 뺀 값을 기준치와 비교했습니다. 능력별 점수와 합산 점수는 과제 사이의 상관을 고려해 합쳤고, 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>'}
-          <p>문제 난이도와 기준치는 실제 응시자 자료로 맞춘 값이 아니라 설계값이므로, 모든 점수는 추정치입니다.</p></div>
-        <div><h2 class="dsp">분류 기준</h2><p class="sub">웩슬러식 지능검사에서 쓰는 분류 이름과 이론적 인구 비율입니다.</p>
-          <table class="tbl"><thead><tr><th>점수</th><th>분류</th><th>결과 동물</th><th class="n">인구 비율</th></tr></thead><tbody>${E.CLS.map((c, i) => `<tr class="${c[1] === F.cls ? 'you' : ''}"><td>${c[3]}</td><td>${c[1]}</td><td>${Z.TIERS[i].name}</td><td class="n">${c[2]}</td></tr>`).join('')}</tbody></table></div>
-      </div></section>
-      <section class="rsec">
-        <div class="rvt"><h2 class="dsp">문제별 채점</h2><label class="tg"><input type="checkbox" id="wr"> 틀린 문제만 보기</label></div>
+          <p>${p2}</p><p>${p3}</p><p>${p4}</p></section>
+      <section class="rsec"><h2 class="dsp">자세한 결과</h2><p class="sub">궁금한 항목을 누르면 펼쳐집니다.</p><div class="folds">
+        <details class="fd"><summary><span><b>문제별 채점</b><small>맞힌 문제 ${T.log.filter(r => r.ok).length}/${T.log.length}개, 정답과 풀이</small></span></summary><div class="fdb"><label class="tg"><input type="checkbox" id="wr"> 틀린 문제만 보기</label>
         <div class="rv" id="rv">${T.log.map((r, i) => `<details class="${r.ok ? 'okr' : ''}" data-i="${i}"><summary><span class="rn">${i + 1}</span><span class="rd">${SUBS[r.sub].name}<small>난이도 ${r.lvl + 1}단계, ${Math.round(r.rt / 1000)}초</small></span><span class="rr ${r.ok ? '' : 'x'}">${rlab(r)}</span></summary><div class="rbody"></div></details>`).join('')}</div>
-        ${wmTbl}
-      </section>
+        ${wmTbl}</div></details>
+        <details class="fd"><summary><span><b>${v5 ? 'IQ 점수표' : '합산 점수표'}</b><small>신뢰구간, 백분위, 분류</small></span></summary><div class="fdb"><p class="sub">${v5 ? '' : '일반능력지수는 추론 세 능력을, 인지효율지수는 작업기억과 처리속도를 합친 점수입니다. '}같은 나이대 100명이 함께 본다면 대략 ${rank}번째로 추정합니다.</p>
+          <div class="scroll"><table class="tbl"><thead><tr><th>점수</th><th class="n">점수</th><th class="n">신뢰구간</th><th class="n">백분위</th><th>분류</th></tr></thead><tbody>${tr('전체 IQ', `다섯 ${nw}`, F)}${v5 ? KEYS.map(k => tr(IDX[k].name, R.subs[plan.order.find(s => SUBS[s].idx === k)].raw + ' 정답', IX[k])).join('') : tr('일반능력지수', '추론 세 능력', G) + tr('인지효율지수', '작업기억, 처리속도', C)}</tbody></table></div></div></details>
+        ${v5 ? '' : `<details class="fd"><summary><span><b>세부 과제 점수</b><small>과제마다 따로 낸 환산점수</small></span></summary><div class="fdb"><p class="sub">평균 10, 표준편차 3인 환산점수(1–19)입니다. 회색 띠는 평균 범위(8–12)입니다.</p>
+        <div class="prow hd"><div class="pn"></div><div class="scl">${[1, 4, 7, 10, 13, 16, 19].map(t => `<span style="left:${scl(t, 1, 19)}">${t}</span>`).join('')}</div><div class="pv"></div></div>${subRows}</div></details>`}
+        <details class="fd"><summary><span><b>${nw} 간 차이</b><small>강점과 약점을 가른 기준</small></span></summary><div class="fdb"><p class="sub">각 ${nw}이 다섯 ${nw}의 평균과 얼마나 다른지, 그 차이가 우연을 넘는지 봅니다.</p>
+          <div class="scroll"><table class="tbl"><thead><tr><th>${nw}</th><th class="n">평균과 차이</th><th class="n">기준</th><th>판정</th></tr></thead><tbody>${R.disc.map(d => `<tr><td>${IDX[d.k].name}</td><td class="n">${d.d > 0 ? '+' : ''}${d.d.toFixed(1)}</td><td class="n">±${d.crit.toFixed(1)}</td><td>${d.sw === 'S' ? '강점' : d.sw === 'W' ? '약점' : '차이 없음'}</td></tr>`).join('')}</tbody></table></div></div></details>
+        <details class="fd"><summary><span><b>응답 신뢰도</b><small>${flags.length ? '해석할 때 주의가 필요합니다' : '정상 범위'}</small></span></summary><div class="fdb"><p class="sub">${flags.length ? '<span class="warnc">해석할 때 주의가 필요합니다.</span>' : '정상 범위입니다.'}</p><dl class="vl">
+          <div><dt>걸린 시간</dt><dd>${mmss(used)}</dd></div><div><dt>시간 초과 문제</dt><dd>${R.timeouts}개</dd></div><div><dt>2.5초 안에 답한 문제</dt><dd>${R.rapid}개</dd></div>
+          ${v5 ? '' : `<div><dt>속도 과제 오류율</dt><dd>${Math.round(R.psErr * 100)}%</dd></div>`}<div><dt>응답 일관성 (l<sub>z</sub>)</dt><dd class="${R.lz < -1.65 ? 'warnc' : ''}">${R.lz.toFixed(2)}</dd></div></dl></div></details>
+        <details class="fd"><summary><span><b>분류 기준</b><small>점수 구간별 이름과 인구 비율</small></span></summary><div class="fdb"><p class="sub">웩슬러식 지능검사에서 쓰는 분류 이름과 이론적 인구 비율입니다.</p>
+          <table class="tbl"><thead><tr><th>점수</th><th>분류</th><th>결과 동물</th><th class="n">인구 비율</th></tr></thead><tbody>${E.CLS.map((c, i) => `<tr class="${c[1] === F.cls ? 'you' : ''}"><td>${c[3]}</td><td>${c[1]}</td><td>${Z.TIERS[i].name}</td><td class="n">${c[2]}</td></tr>`).join('')}</tbody></table></div></details>
+        <details class="fd"><summary><span><b>점수를 낸 방법</b><small>문제를 고르고 점수를 계산한 방식</small></span></summary><div class="fdb method"><p>추론 과제는 3모수 문항반응이론으로 실력을 추정하면서, 매번 그 추정치에서 가장 많은 정보를 주는 난이도의 문제를 골랐습니다. 문제는 검사 코드 ${T.seed.toString(36).toUpperCase()}에 따라 만들어져서 같은 코드면 같은 문제가 다시 나옵니다.</p>
+          ${v5 ? '<p>전체 IQ는 모든 문항의 정답 여부와 난이도를 합쳐 한 번에 추정했고, 유형별 점수는 그 유형의 문항만으로 추정했습니다. 유형별 문항 수가 적어 오차 범위가 넓습니다. 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>' : '<p>작업기억은 통과한 시행 수로 기억 폭을, 처리속도는 맞힌 수에서 틀린 수를 뺀 값을 기준치와 비교했습니다. 능력별 점수와 합산 점수는 과제 사이의 상관을 고려해 합쳤고, 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>'}
+          <p>문제 난이도와 기준치는 실제 응시자 자료로 맞춘 값이 아니라 설계값이므로, 모든 점수는 추정치입니다.</p>
+          <h3 class="rh">관련 논문</h3>${refList()}</div></details>
+      </div></section>
       <section class="endnote"><div class="acts">${isShared ? '<button type="button" class="btn pri" id="me3">나도 검사하기</button>' : '<button type="button" class="btn line" id="again2">새 문제로 다시 하기</button>'}</div>
         <p class="sub" style="margin-top:16px">참고용 검사입니다. 학습, 진로, 임상 판단에는 임상심리전문가가 실시하는 표준화 지능검사를 받으세요.</p></section>`;
     const res = $('#result'); res.dataset.text = text; res.dataset.link = link; res._log = T.log;
@@ -493,7 +503,7 @@
   });
   $('#result').addEventListener('change', e => { if (e.target.id === 'wr') $('#rv').classList.toggle('wrong', e.target.checked); });
   $('#result').addEventListener('toggle', e => {
-    const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || d.dataset.f) return; d.dataset.f = '1';
+    const d = e.target; if (d.tagName !== 'DETAILS' || d.dataset.i === undefined || !d.open || d.dataset.f) return; d.dataset.f = '1';
     const r = $('#result')._log[+d.dataset.i], it = E.makeItem(r.sub, r.lvl, r.seed);
     d.querySelector('.rbody').innerHTML = `<p class="q2">${it.q}</p>${it.fig ? `<div class="fig0">${it.fig}</div>` : ''}<div class="ops k-${it.kind}">${opsHtml(it, r.resp, true)}</div><p class="ex"><b>해설</b>${it.exp}</p>`;
   }, true);

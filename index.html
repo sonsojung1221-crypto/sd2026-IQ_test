@@ -114,6 +114,13 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
 .frm select,.frm input{min-height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--paper);font-size:16px;font-weight:400}
 .err{color:var(--err);font-weight:600;font-size:14px;margin:-8px 0 14px}
 #start{width:100%;min-height:58px;font-size:17px}
+.pv0{margin-top:24px;padding-top:20px;border-top:1px solid var(--rule);font-size:14px;line-height:1.6}
+.pv0 h3{font-size:15px;font-weight:600;margin:0 0 10px}
+.pv0 dl{margin:0}
+.pv0 dl div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:5px 0}
+.pv0 dt{font-weight:600}
+.pv0 dd{margin:0;color:var(--mute)}
+.pv0 p{margin:8px 0 0;color:var(--mute)}
 .hist{margin-top:clamp(36px,5vw,56px);padding-top:clamp(24px,3vw,32px);border-top:1px solid var(--rule)}
 .hhd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
 .hhd h2{font-size:clamp(19px,2vw,22px)}
@@ -146,9 +153,23 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
         <label for="age">나이대<select id="age"><option value="">선택하세요</option><option value="0">13–15세</option><option value="1">16–19세</option><option value="2">20–29세</option><option value="3">30–39세</option><option value="4">40–49세</option><option value="5">50–59세</option><option value="6">60–69세</option><option value="7">70세 이상</option></select></label>
         <label for="nm">이름 (선택, 결과와 공유 링크에 표시)<input id="nm" type="text" maxlength="60" autocomplete="off"></label>
       </div>
-      <p class="err" id="err" hidden>나이대를 선택하세요. 같은 나이대끼리 비교해 점수를 냅니다.</p>
+      <p class="err" id="err" hidden>나이대를 선택하세요. 나이대에 맞춰 점수를 보정합니다.</p>
       <button type="button" class="btn pri" id="start">검사 시작</button>
-      <p class="small">혼자 조용한 곳에서, 계산기와 검색 없이 풀어 주세요. 연습장은 써도 됩니다. 중간에 창을 닫아도 이 기기에서 이어서 할 수 있습니다.<span class="srv"> 끝난 결과는 운영 통계용으로 저장됩니다.</span></p>
+      <p class="small">혼자 조용한 곳에서, 계산기와 검색 없이 풀어 주세요. 연습장은 써도 됩니다. 중간에 창을 닫아도 이 기기에서 이어서 할 수 있습니다.</p>
+      <section class="pv0" aria-labelledby="pvt">
+        <h3 id="pvt">개인정보 안내</h3>
+        <dl class="nosrv">
+          <div><dt>서버 저장</dt><dd>검사 결과와 이름을 서버로 보내지 않습니다.</dd></div>
+          <div><dt>이 기기에 저장</dt><dd>진행 상황, 이름, 지난 결과. 결과 목록은 이 화면에서 지울 수 있습니다.</dd></div>
+          <div><dt>공유 링크</dt><dd>이름, 나이대, 응답이 담깁니다. 링크를 받은 사람은 결과를 볼 수 있습니다.</dd></div>
+        </dl>
+        <dl class="srv">
+          <div><dt>서버 저장</dt><dd>점수, 응답, 나이대, 걸린 시간, 검사한 때, 기기 종류, 접속 국가와 경로. 이름은 적은 경우에만 저장합니다.</dd></div>
+          <div><dt>쓰는 곳</dt><dd>사이트 운영 통계. 운영자만 볼 수 있고 IP 주소는 저장하지 않습니다.</dd></div>
+          <div><dt>공유 링크</dt><dd>이름, 나이대, 응답이 담깁니다. 링크를 받은 사람은 결과를 볼 수 있습니다.</dd></div>
+        </dl>
+        <p>이름은 비워 두거나 별명을 써도 됩니다.</p>
+      </section>
       <div class="hist" id="hist" hidden></div>
     </section>
   </div>
@@ -168,7 +189,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
 </style>
 <section class="plate" id="plate" aria-labelledby="plt">
   <div class="plin">
-    <div><h2 class="dsp" id="plt">결과는 같은 나이대 안에서의 자리로 알려 드립니다</h2><p>IQ는 평균 100, 표준편차 15로 맞춘 점수입니다. 같은 나이대의 약 68%가 85에서 115 사이, 약 95%가 70에서 130 사이에 있습니다.</p></div>
+    <div><h2 class="dsp" id="plt">결과는 같은 나이대를 기준으로 추정한 자리로 알려 드립니다</h2><p>IQ는 평균 100, 표준편차 15로 맞춘 점수입니다. 같은 나이대의 약 68%가 85에서 115 사이, 약 95%가 70에서 130 사이에 있습니다.</p></div>
     <div class="pfig"><svg id="pcurve" role="img" aria-label="평균 100, 표준편차 15인 정규분포와 구간별 인구 비율"></svg></div>
   </div>
 </section>
@@ -193,6 +214,16 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
 .tbl td{border-bottom:1px solid var(--rule);padding:12px 8px;vertical-align:top}
 .tbl .n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
+.refs{list-style:none;margin:0;padding:0}
+.refs li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 20px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.refs li:first-child{padding-top:0}
+.refs b{font-weight:600;font-size:16px}
+.refs p,.blk .refs p{margin:0;max-width:44em}
+.refs .rf{margin-top:4px!important;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.refs a{color:inherit;text-underline-offset:3px}
+.rnote{font-size:14px;color:var(--mute);margin:18px 0 0!important}
+.rh{font-size:18px;font-weight:600;margin:32px 0 18px}
+@media(max-width:560px){.refs li{grid-template-columns:minmax(0,1fr)}}
 .faq details{border-bottom:1px solid var(--rule)}
 .faq details:first-child{border-top:1px solid var(--rule)}
 .faq summary{cursor:pointer;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:16.5px;list-style:none}
@@ -220,6 +251,10 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
     <div><h2 class="dsp">점수 구간과 결과 동물</h2><p class="small" style="margin-top:16px">결과에는 점수 구간마다 정해진 동물이 함께 나옵니다. 공유 링크의 미리보기에도 이 동물이 뜹니다.</p></div>
     <ul class="zoo"><li><i style="background:#E9E3FF"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="천재 부엉이"><defs><filter id="c1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c1)" stroke-linecap="round" stroke-linejoin="round"><path d="M98 206 C96 214 92 218 88 219 M106 207 V220 M136 207 V220 M144 206 C146 214 150 218 154 219" fill="none" stroke="#40332D" stroke-width="5"/><path d="M70 72 C64 60 62 47 66 38 C77 41 88 47 97 53 C112 48 130 48 145 53 C154 47 165 41 175 38 C179 48 177 61 171 72 C187 92 195 124 191 157 C186 192 160 209 121 209 C80 209 54 192 50 157 C46 124 54 92 70 72Z" fill="#A9805C" stroke="#40332D" stroke-width="5"/><path d="M121 134 C146 132 165 148 164 172 C162 196 144 206 121 206 C97 206 79 196 78 172 C77 148 96 132 121 134Z" fill="#F3E3C8" stroke="none"/><path d="M121 86 C110 66 78 68 73 97 C70 122 97 137 121 127 C146 137 172 122 168 97 C163 68 132 66 121 86Z" fill="#F3E3C8" stroke="none"/><path d="M54 128 C53 152 62 174 80 186 M187 128 C188 152 179 174 161 186" fill="none" stroke="#40332D" stroke-width="5"/><path d="M104 156 C107 161 111 161 114 156 M129 156 C132 161 136 161 139 156 M116 175 C119 180 124 180 127 175" fill="none" stroke="#40332D" stroke-width="4"/><ellipse cx="98" cy="101" rx="5" ry="5.75" fill="#40332D" stroke="none"/><ellipse cx="144" cy="101" rx="5" ry="5.75" fill="#40332D" stroke="none"/><path d="M79 100 C79 76 117 76 117 101 C116 125 80 124 79 100Z M125 101 C125 76 163 76 163 100 C162 124 126 125 125 101Z M117 98 C119 95 123 95 125 98" fill="none" stroke="#40332D" stroke-width="4"/><path d="M115 116 C119 113 124 113 128 116 C127 123 124 128 121 130 C118 128 116 123 115 116Z" fill="#F0A541" stroke="#40332D" stroke-width="4"/><path d="M94 42 C94 50 95 56 96 60 C111 66 131 66 147 60 C148 56 149 50 149 42Z" fill="#4A4568" stroke="#40332D" stroke-width="5"/><path d="M121 18 C139 23 155 28 171 35 C155 43 139 49 121 55 C104 49 88 43 71 35 C87 28 104 23 121 18Z" fill="#5A5480" stroke="#40332D" stroke-width="5"/><path d="M168 37 C172 47 172 56 170 66" fill="none" stroke="#40332D" stroke-width="4"/><path d="M170 66 C164 74 164 80 166 84 C171 86 176 84 177 81 C177 75 174 70 170 66Z" fill="#F2C14E" stroke="#40332D" stroke-width="3.5"/></g></svg></i><div><b>천재 부엉이</b><span>남들 잘 때 우주를 계산하는 타입</span></div><em>130 이상<small>최우수, 2.2%</small></em></li><li><i style="background:#DDEBFF"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="영리한 돌고래"><defs><filter id="c2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c2)" stroke-linecap="round" stroke-linejoin="round"><path d="M108 80 C108 62 97 49 80 44 C76 62 77 80 84 98Z" fill="#6FA3D8" stroke="#40332D" stroke-width="5"/><path d="M35 158 C50 98 98 62 150 72 C169 76 181 87 187 100 C201 101 214 107 214 115 C212 124 196 125 183 123 C168 135 147 136 126 139 C99 143 76 155 62 177 C71 188 74 200 68 210 C56 205 48 196 44 185 C34 192 22 192 12 186 C16 173 25 163 35 158Z" fill="#7FB2E5" stroke="#40332D" stroke-width="5"/><path d="M181 123 C167 133 147 134 126 137 C102 140 82 149 68 164 C86 131 126 125 158 117 C169 114 178 117 181 123Z" fill="#EEF6FF" stroke="none"/><path d="M183 123 C168 135 147 136 126 139 C99 143 76 155 62 177" fill="none" stroke="#40332D" stroke-width="5"/><path d="M132 126 C131 146 119 160 101 166 C98 151 103 137 113 127" fill="#6FA3D8" stroke="#40332D" stroke-width="5"/><ellipse cx="163" cy="97" rx="5" ry="5.75" fill="#40332D" stroke="none"/><path d="M144 111 C145 105 159 105 160 111 C158 117 146 117 144 111Z" fill="#F2A08E" stroke="none" opacity=".7"/><path d="M190 113 C183 115 177 113 174 108" fill="none" stroke="#40332D" stroke-width="4"/><path d="M188 62 C177 55 175 38 185 30 C196 22 212 28 214 41 C215 51 209 57 204 62 C203 66 203 68 203 71 C198 73 193 73 189 71 C189 68 189 65 188 62Z" fill="#FFD45E" stroke="#40332D" stroke-width="4"/><path d="M191 79 C195 80 199 80 202 79 M171 24 L165 19 M196 14 V7 M222 24 L228 18" fill="none" stroke="#40332D" stroke-width="4"/><path d="M112 205 C120 198 128 198 136 205 C144 211 152 211 160 205 M154 183 C161 177 168 177 175 183 C182 188 189 188 196 183" fill="none" stroke="#40332D" stroke-width="4"/></g></svg></i><div><b>영리한 돌고래</b><span>머리 회전이 파도보다 빠른 타입</span></div><em>120–129<small>우수, 6.7%</small></em></li><li><i style="background:#FFE6D3"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="눈치 빠른 여우"><defs><filter id="c3" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c3)" stroke-linecap="round" stroke-linejoin="round"><path d="M150 206 C196 216 230 190 220 154 C216 140 206 129 195 122 C194 145 178 160 154 168Z" fill="#EE8B4A" stroke="#40332D" stroke-width="5"/><path d="M219 154 C215 140 206 131 197 125 C196 138 191 147 183 154 C192 151 198 156 202 151 C206 158 213 154 219 159Z" fill="#FFF5E6" stroke="none"/><path d="M92 136 C78 160 74 187 80 208 C106 213 138 213 164 208 C169 187 165 160 151 136Z" fill="#EE8B4A" stroke="#40332D" stroke-width="5"/><path d="M103 142 C104 160 111 176 121 184 C132 176 139 160 140 142Z" fill="#FFF5E6" stroke="none"/><path d="M110 209 C109 201 109 195 110 189 M134 209 C135 201 135 195 134 189" fill="none" stroke="#40332D" stroke-width="4"/><path d="M74 94 C68 74 67 50 73 31 C88 37 101 48 109 61 C117 59 126 59 134 61 C142 48 155 37 170 31 C176 50 175 74 169 94 C172 103 177 110 183 116 C165 135 143 147 121 149 C99 147 78 135 60 116 C66 110 71 103 74 94Z" fill="#EE8B4A" stroke="#40332D" stroke-width="5"/><path d="M64 116 C83 106 104 112 121 131 C139 112 160 106 179 116 C162 133 142 144 121 146 C100 144 81 133 64 116Z" fill="#FFF5E6" stroke="none"/><path d="M81 45 C88 50 94 56 98 63 C92 66 86 71 82 77 C80 66 79 55 81 45Z M162 45 C155 50 149 56 145 63 C151 66 157 71 161 77 C163 66 164 55 162 45Z" fill="#5A3A2C" stroke="none"/><ellipse cx="97" cy="101" rx="5" ry="5.75" fill="#40332D" stroke="none"/><path d="M137 102 C143 96 150 96 156 101" fill="none" stroke="#40332D" stroke-width="4.5"/><path d="M87 88 C92 84 98 84 103 87" fill="none" stroke="#40332D" stroke-width="4"/><path d="M112 139 C116 135 127 135 131 139 C129 147 125 151 121 151 C117 151 114 147 112 139Z" fill="#40332D" stroke="none"/><path d="M76 187 C83 193 89 198 95 203" fill="none" stroke="#40332D" stroke-width="8"/><path d="M36 170 C35 146 80 143 82 169 C82 194 38 195 36 170Z" fill="#DDF0F7" stroke="#40332D" stroke-width="5"/><path d="M47 167 C48 160 53 156 59 155" fill="none" stroke="#40332D" stroke-width="3.5"/><path d="M87 192 C95 188 103 193 102 201 C100 208 90 208 86 202Z" fill="#EE8B4A" stroke="#40332D" stroke-width="4"/></g></svg></i><div><b>눈치 빠른 여우</b><span>문제 보자마자 답 냄새부터 맡는 타입</span></div><em>110–119<small>평균 상, 16.1%</small></em></li><li><i style="background:#FFF0C2"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="마음먹으면 하는 고양이"><defs><filter id="c4" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c4)" stroke-linecap="round" stroke-linejoin="round"><path d="M190 190 C214 186 222 168 212 152 C207 145 198 149 201 157 C205 168 196 174 184 172" fill="#AAA5A6" stroke="#40332D" stroke-width="5"/><path d="M65 104 C60 85 60 65 66 47 C79 51 92 59 101 69 C114 66 127 66 139 69 C148 59 161 51 174 47 C180 65 180 85 175 104 C193 123 204 151 201 180 C198 203 174 209 120 209 C66 209 42 203 39 180 C36 151 47 123 65 104Z" fill="#BDB8B8" stroke="#40332D" stroke-width="5"/><path d="M75 61 C82 64 88 69 93 75 C87 78 81 83 76 88 C74 79 74 70 75 61Z M165 61 C158 64 152 69 147 75 C153 78 159 83 164 88 C166 79 166 70 165 61Z" fill="#F0B3AC" stroke="none"/><path d="M120 118 C131 111 147 116 146 127 C145 139 130 142 120 136 C110 142 95 139 94 127 C93 116 109 111 120 118Z" fill="#FBF6EE" stroke="none"/><path d="M109 70 C110 77 111 82 112 87 M120 68 V90 M131 70 C130 77 129 82 128 87" fill="none" stroke="#40332D" stroke-width="4.5"/><path d="M79 107 C86 105 96 105 103 107 M137 107 C144 105 154 105 161 107" fill="none" stroke="#40332D" stroke-width="4.5"/><path d="M84 107 C85 117 97 117 98 107Z M142 107 C143 117 155 117 156 107Z" fill="#40332D" stroke="none"/><path d="M114 118 C117 116 123 116 126 118 C125 122 123 124 120 125 C117 124 115 122 114 118Z" fill="#40332D" stroke="none"/><path d="M120 124 V129 M110 131 C113 134 117 133 120 129 C123 133 127 134 130 131" fill="none" stroke="#40332D" stroke-width="3.5"/><path d="M72 122 C62 120 53 120 44 122 M73 131 C64 132 56 134 48 138 M168 122 C178 120 187 120 196 122 M167 131 C176 132 184 134 192 138" fill="none" stroke="#40332D" stroke-width="3"/><path d="M49 165 C56 164 62 166 67 169 M47 180 C54 179 60 181 65 184 M191 165 C184 164 178 166 173 169" fill="none" stroke="#40332D" stroke-width="4.5"/><path d="M88 208 C87 195 94 189 103 190 C113 191 119 197 119 207 M121 207 C121 197 127 191 137 190 C146 189 153 195 152 208" fill="#FBF6EE" stroke="#40332D" stroke-width="4"/></g></svg></i><div><b>마음먹으면 하는 고양이</b><span>할 수 있는데 굳이 안 하는 타입</span></div><em>90–109<small>평균, 50.0%</small></em></li><li><i style="background:#E2F2D9"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="배부른 판다"><defs><filter id="c5" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c5)" stroke-linecap="round" stroke-linejoin="round"><path d="M74 134 C54 158 49 191 66 205 C96 215 146 215 176 205 C193 191 188 158 168 134Z" fill="#FFFDF7" stroke="#40332D" stroke-width="5"/><path d="M71 79 C50 78 43 56 56 44 C69 34 88 42 92 57Z M171 79 C192 78 199 56 186 44 C173 34 154 42 150 57Z" fill="#40332D" stroke="#40332D" stroke-width="5"/><path d="M61 104 C57 70 86 50 121 50 C156 50 185 70 181 104 C178 133 154 146 121 146 C88 146 64 133 61 104Z" fill="#FFFDF7" stroke="#40332D" stroke-width="5"/><path d="M88 86 C99 80 110 88 108 101 C106 113 95 121 84 117 C73 111 76 92 88 86Z M154 86 C143 80 132 88 134 101 C136 113 147 121 158 117 C169 111 166 92 154 86Z" fill="#40332D" stroke="none"/><g fill="#fff" stroke="none"><circle cx="97" cy="99" r="4.5"/><circle cx="145" cy="99" r="4.5"/></g><path d="M113 112 C117 109 125 109 129 112 C128 118 125 121 121 122 C117 121 114 118 113 112Z" fill="#40332D" stroke="none"/><path d="M72 128 C73 122 87 122 88 128 C86 134 74 134 72 128Z" fill="#F2A08E" stroke="none" opacity=".7"/><path d="M154 128 C155 122 169 122 170 128 C168 134 156 134 154 128Z" fill="#F2A08E" stroke="none" opacity=".7"/><path d="M121 121 V126 M112 127 C115 131 119 130 121 126 C124 130 128 131 131 127" fill="none" stroke="#40332D" stroke-width="3.5"/><path d="M58 206 C44 194 52 174 70 176 C88 178 96 194 88 209 C78 215 66 213 58 206Z M184 206 C198 194 190 174 172 176 C154 178 146 194 154 209 C164 215 176 213 184 206Z" fill="#40332D" stroke="#40332D" stroke-width="5"/><path d="M104 197 C124 178 148 156 178 122" fill="none" stroke="#40332D" stroke-width="15"/><path d="M104 197 C124 178 148 156 178 122" stroke="#86BD63" stroke-width="7" fill="none"/><path d="M176 124 C176 108 186 96 201 92 C204 107 194 120 176 124Z M178 124 C190 116 205 118 214 128 C204 139 188 137 178 124Z" fill="#86BD63" stroke="#40332D" stroke-width="4"/><path d="M72 142 C74 160 88 176 107 182 C119 185 126 172 116 165 C106 160 100 152 98 144Z M170 142 C171 154 164 165 152 171 C140 175 131 163 140 156 C146 152 149 148 150 144Z" fill="#40332D" stroke="#40332D" stroke-width="5"/></g></svg></i><div><b>배부른 판다</b><span>생각보다 간식이 먼저인 타입</span></div><em>80–89<small>평균 하, 16.1%</small></em></li><li><i style="background:#DCF0E8"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="느긋한 나무늘보"><defs><filter id="c6" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c6)" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 148 C60 138 150 158 250 142 L250 164 C160 178 70 160 -8 170Z" fill="#8A6548" stroke="#40332D" stroke-width="5"/><path d="M28 142 C18 128 20 112 32 104 C42 116 42 130 34 143Z" fill="#7DB872" stroke="#40332D" stroke-width="4"/><path d="M78 146 C80 104 118 80 158 86 C196 92 216 118 210 146 C204 160 176 163 146 160 C118 160 92 160 78 146Z" fill="#B08D6C" stroke="#40332D" stroke-width="5"/><path d="M108 142 C107 164 108 182 107 197 C109 209 125 209 128 197 C130 180 131 162 132 146 M172 144 C174 164 173 180 174 193 C177 205 193 204 195 192 C197 176 200 160 201 142" fill="#B08D6C" stroke="#40332D" stroke-width="5"/><path d="M112 206 V217 M118 207 V219 M124 206 V217 M179 202 V213 M185 203 V215 M191 201 V212" fill="none" stroke="#40332D" stroke-width="4"/><path d="M36 118 C34 88 58 70 86 72 C116 74 134 94 131 121 C128 147 108 160 82 159 C55 158 38 143 36 118Z" fill="#B08D6C" stroke="#40332D" stroke-width="5"/><path d="M46 121 C44 98 64 86 84 92 C104 87 123 99 121 121 C119 142 103 152 83 152 C62 152 48 141 46 121Z" fill="#F3E3C8" stroke="none"/><path d="M50 119 C54 105 70 102 77 111 C76 123 62 131 51 129 C49 126 49 122 50 119Z M118 119 C114 105 98 102 91 111 C92 123 106 131 117 129 C119 126 119 122 118 119Z" fill="#7D5A41" stroke="none"/><path d="M58 117 C62 121 68 121 72 116 M96 116 C100 121 106 121 110 117" fill="none" stroke="#40332D" stroke-width="4"/><path d="M76 124 C80 121 88 121 92 124 C91 130 88 133 84 133 C80 133 77 130 76 124Z" fill="#40332D" stroke="none"/><path d="M70 137 C78 144 90 144 98 137" fill="none" stroke="#40332D" stroke-width="4"/><path d="M150 60 C156 58 162 58 168 58 C161 64 155 69 150 75 C157 74 163 74 169 74 M180 32 C188 30 196 29 204 30 C195 37 187 44 180 52 C189 51 197 51 206 51" fill="none" stroke="#40332D" stroke-width="4.5"/></g></svg></i><div><b>느긋한 나무늘보</b><span>정답까지 아주 천천히 가는 타입</span></div><em>70–79<small>경계선, 6.7%</small></em></li><li><i style="background:#DDF5F2"><svg class="char" viewBox="0 0 240 240" role="img" aria-label="3초 금붕어"><defs><filter id="c7" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#c7)" stroke-linecap="round" stroke-linejoin="round"><path d="M92 88 C96 66 116 55 140 60 C142 74 138 88 130 98Z M104 162 C106 178 118 188 132 188 C136 176 134 164 128 154Z" fill="#F7B267" stroke="#40332D" stroke-width="5"/><path d="M38 126 C44 92 82 76 118 84 C138 88 153 99 163 113 C177 93 198 80 222 80 C221 97 212 112 206 126 C212 141 220 156 222 173 C199 172 177 159 163 140 C149 161 124 173 97 169 C64 165 40 150 38 126Z" fill="#F28C4B" stroke="#40332D" stroke-width="5"/><path d="M43 134 C62 148 98 153 136 144 C126 158 112 166 97 166 C69 163 48 151 43 134Z" fill="#FBC792" stroke="none"/><path d="M180 108 C188 103 196 99 204 97 M182 126 C188 126 193 126 198 126 M180 143 C188 148 196 152 204 156" fill="none" stroke="#40332D" stroke-width="4"/><path d="M112 124 C124 116 138 119 144 129 C137 140 122 142 111 135" fill="#F7B267" stroke="#40332D" stroke-width="4"/><path d="M62 114 C62 98 88 97 89 113 C89 130 63 131 62 114Z" fill="#FFFDF7" stroke="#40332D" stroke-width="4.5"/><ellipse cx="77" cy="111" rx="4.5" ry="5.175" fill="#40332D" stroke="none"/><path d="M40 133 C46 129 53 132 52 138 C51 144 43 143 40 139" fill="#A8472A" stroke="#40332D" stroke-width="4"/><path d="M72 141 C73 135 87 135 88 141 C86 147 74 147 72 141Z" fill="#E8623C" stroke="none" opacity=".7"/><path d="M22 104 C22 95 35 95 35 104 C35 113 22 113 22 104Z M34 78 C34 71 44 71 44 78 C44 85 34 85 34 78Z" fill="#fff" stroke="#40332D" stroke-width="3.5"/><path d="M64 42 C64 24 92 24 92 41 C92 52 79 52 78 65 M78 77 V78" fill="none" stroke="#40332D" stroke-width="6.5"/></g></svg></i><div><b>3초 금붕어</b><span>방금 푼 문제도 까먹는 타입</span></div><em>69 이하<small>매우 낮음, 2.2%</small></em></li></ul>
   </section>
+  <section class="blk">
+    <h2 class="dsp">관련 논문</h2>
+    <div id="refs"></div>
+  </section>
   <section class="blk faq">
     <h2 class="dsp">자주 묻는 질문</h2>
     <div>
@@ -227,7 +262,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
       <details><summary>문제 유형은 어디서 왔나요?</summary><p>레이븐스 매트릭스식 행렬 문제와, 여러 지능검사에서 널리 쓰는 도형 유추, 다른 하나 찾기, 수열, 전개도 형식을 참고했습니다. 실제 검사 문항을 옮긴 것은 아니고 같은 형식의 문제를 새로 만듭니다.</p></details>
       <details><summary>간단 검사와 정밀 검사는 무엇이 다른가요?</summary><p>유형은 같고 문항 수가 다릅니다. 간단 검사는 27문항, 정밀 검사는 42문항입니다. 문항이 많을수록 점수의 오차 범위가 좁아집니다.</p></details>
       <details><summary>다시 풀어도 되나요?</summary><p>매번 새 문제가 나와서 다시 풀 수 있습니다. 다만 문제 유형에 익숙해지면 점수가 조금 오르는 연습 효과가 있습니다.</p></details>
-      <details><summary>내 결과가 어딘가에 저장되나요?</summary><p class="nosrv">점수 계산은 모두 브라우저 안에서 하고, 결과를 서버에 보내지 않습니다. 진행 상황과 지난 결과 목록은 이 기기에만 저장되고, 공유 링크에는 점수를 다시 계산하는 데 필요한 응답 정보만 담깁니다.</p><p class="srv">점수 계산은 브라우저 안에서 합니다. 검사를 끝내면 점수, 유형별 점수, 나이대, 걸린 시간, 적은 경우 이름, 점수를 다시 계산하는 데 필요한 응답 정보가 사이트 운영 통계용으로 저장됩니다. IP 주소는 저장하지 않습니다. 이름을 남기고 싶지 않으면 비워 두세요. 지난 결과 목록은 이 기기에도 따로 저장됩니다.</p></details>
+      <details><summary>내 결과가 어딘가에 저장되나요?</summary><p class="nosrv">점수 계산은 모두 브라우저 안에서 하고, 결과를 서버에 보내지 않습니다. 진행 상황과 지난 결과 목록은 이 기기에만 저장되고, 공유 링크에는 점수를 다시 계산하는 데 필요한 응답 정보만 담깁니다.</p><p class="srv">점수 계산은 브라우저 안에서 합니다. 검사를 끝내면 점수, 유형별 점수, 나이대, 걸린 시간, 검사한 때, 기기 종류, 접속 국가와 경로, 적은 경우 이름, 점수를 다시 계산하는 데 필요한 응답 정보가 사이트 운영 통계용으로 저장됩니다. IP 주소는 저장하지 않습니다. 이름을 남기고 싶지 않으면 비워 두세요. 지난 결과 목록은 이 기기에도 따로 저장됩니다.</p></details>
     </div>
   </section>
 </main>
@@ -380,6 +415,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
 .radar p{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .rfig{position:relative;height:clamp(170px,20vw,230px);margin-top:clamp(28px,4vw,48px)}
 .rfig svg{position:absolute;inset:0;width:100%;height:100%}
+.rcap{color:var(--mute);font-size:14px;margin:12px 0 0;max-width:46em}
 .rfig text{font-size:13px;fill:var(--mute)}
 .rfig .ml{font-weight:400;font-size:17px;fill:var(--ink)}
 .share{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,4vw,80px);align-items:start;margin-top:clamp(28px,4vw,48px);padding-top:clamp(24px,3vw,36px);border-top:1px solid var(--rule)}
@@ -425,6 +461,15 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
 .rvt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .tg{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
 .tg input{width:18px;height:18px;accent-color:var(--act)}
+.folds{border-top:1px solid var(--rule)}
+.fd{border-bottom:1px solid var(--rule)}
+.fd>summary{cursor:pointer;min-height:68px;padding:12px 2px;display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none}
+.fd>summary::-webkit-details-marker{display:none}
+.fd>summary b{display:block;font-weight:600;font-size:16.5px}
+.fd>summary small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.fd>summary::after{content:'+';font-weight:300;font-size:24px;color:var(--mute)}
+.fd[open]>summary::after{content:'–'}
+.fdb{padding:4px 0 32px}
 .rv details{border-bottom:1px solid var(--rule)}
 .rv.wrong details.okr{display:none}
 .rv summary{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;cursor:pointer;list-style:none;min-height:54px}
@@ -1915,7 +1960,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
   function wmInput(id, D, seq, prac) {
     view = 'wmin'; wmIn = { id, D, seq, prac, v: [] };
     const hint = D.mode === 'f' ? '본 순서대로' : D.mode === 'b' ? '거꾸로' : '작은 수부터';
-    $('#run').querySelector('.tst').innerHTML = `<p class="q" style="text-align:center">숫자 ${seq.length}개를 <b>${hint}</b> 입력하세요</p><div class="slots" id="slots"></div><div class="fb" id="fb"></div><div class="kp" id="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="sm" data-k="del">지우기</button><button type="button" class="sm" data-k="clr">처음부터</button><button type="button" class="act" data-k="ok" disabled>확인</button></div>`;
+    $('#run').querySelector('.tst').innerHTML = `<p class="q" style="text-align:center">숫자 ${seq.length}개를 <b>${hint}</b> 입력하세요</p><div class="slots" id="slots"></div><div class="fdb" id="fb"></div><div class="kp" id="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="sm" data-k="del">지우기</button><button type="button" class="sm" data-k="clr">처음부터</button><button type="button" class="act" data-k="ok" disabled>확인</button></div>`;
     wmDraw();
   }
   function wmDraw() { const w = wmIn; $('#slots').innerHTML = w.seq.map((_, i) => `<i class="${i < w.v.length ? 'on' : ''}">${w.v[i] ?? ''}</i>`).join(''); $('#kp [data-k=ok]').disabled = w.v.length !== w.seq.length; }
@@ -1955,10 +2000,10 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
     const p = ps, seed = hs(S.seed, p.id.charCodeAt(0), p.n, p.prac ? 3 : 1);
     if (p.D.task === 'search') {
       const t = E.ssTrial(seed, 12); p.ans = t.yes;
-      $('#psa').innerHTML = `<div class="ss"><div class="tg2" aria-label="찾을 기호">${t.t.map(i => E.glyphSVG(p.G[i])).join('')}</div><div class="sr" aria-label="찾아볼 곳">${t.s.map(i => E.glyphSVG(p.G[i])).join('')}</div></div><div class="yn"><button type="button" class="btn pri" data-a="1">있다</button><button type="button" class="btn line" data-a="0">없다</button></div><div class="fb" id="fb"></div>`;
+      $('#psa').innerHTML = `<div class="ss"><div class="tg2" aria-label="찾을 기호">${t.t.map(i => E.glyphSVG(p.G[i])).join('')}</div><div class="sr" aria-label="찾아볼 곳">${t.s.map(i => E.glyphSVG(p.G[i])).join('')}</div></div><div class="yn"><button type="button" class="btn pri" data-a="1">있다</button><button type="button" class="btn line" data-a="0">없다</button></div><div class="fdb" id="fb"></div>`;
     } else {
       const R = E.RNG(seed); let d; do { d = 1 + R.i(9); } while (d === p.last); p.last = d; p.ans = d - 1;
-      $('#psa').innerHTML = `<p class="cdq">${d}</p><div class="cdp">${p.pal.map(k => `<button type="button" data-a="${k}" aria-label="기호 ${k + 1}">${E.glyphSVG(p.G[k])}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+      $('#psa').innerHTML = `<p class="cdq">${d}</p><div class="cdp">${p.pal.map(k => `<button type="button" data-a="${k}" aria-label="기호 ${k + 1}">${E.glyphSVG(p.G[k])}</button>`).join('')}</div><div class="fdb" id="fb"></div>`;
     }
   }
   function psAnswer(a) {
@@ -1993,14 +2038,30 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
   }
 
   /* ---------- 결과 ---------- */
+  // 관련 논문: 첫 화면과 결과의 '점수를 낸 방법'에 같이 씁니다.
+  const REFS = [
+    ['행렬 추론', 'Carpenter, Just, Shell (1990)', 'What one intelligence test measures: A theoretical account of the processing in the Raven Progressive Matrices Test', 'Psychological Review, 97, 404–431', 'https://kilthub.cmu.edu/articles/journal_contribution/What_one_intelligence_test_measures_A_theoretical_account_of_the_processing_in_the_Raven_Progressive_Matrices_Test/6619121', '레이븐스 행렬 문제를 풀 때 어떤 규칙과 사고 과정이 필요한지 분석한 연구'],
+    ['행렬, 수열', 'Condon, Revelle (2014)', 'The international cognitive ability resource: Development and initial validation of a public-domain measure', 'Intelligence', 'https://personality-project.org/revelle/publications/condon.icar.14.pdf', '행렬과 수열 등을 온라인으로 재는 공개용 인지능력 검사를 만들고 검증한 연구'],
+    ['전개도 접기', 'Shepard, Feng (1972)', 'A chronometric study of mental paper folding', 'Cognitive Psychology, 3, 228–243', 'https://doi.org/10.1016/0010-0285(72)90005-9', '펼친 도형을 머릿속으로 접는 데 걸리는 시간을 잰 연구'],
+    ['점수 계산', 'Bock, Mislevy (1982)', 'Adaptive EAP estimation of ability in a microcomputer environment', 'Applied Psychological Measurement, 6, 431–444', 'https://doi.org/10.1177/014662168200600405', '적응형 검사에서 실력을 추정하는 방법(EAP)을 다룬 연구'],
+    ['응답 신뢰도', 'Drasgow, Levine, Williams (1985)', 'Appropriateness measurement with polychotomous item response models and standardized indices', 'British Journal of Mathematical and Statistical Psychology, 38, 67–86', 'https://www.scilit.net/publications/e5847b40271f38bd0d51bc9aa1baef15', '응답 패턴이 자연스러운지 보는 지수(lz)를 다룬 연구'],
+    ['나이 보정', 'Hartshorne, Germine (2015)', 'When does cognitive functioning peak? The asynchronous rise and fall of different cognitive abilities across the life span', 'Psychological Science, 26, 433–443', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4441622/', '인지능력마다 가장 높은 나이가 다르다는 것을 보인 연구'],
+  ];
+  const refList = () => `<ul class="refs">${REFS.map(([k, who, t, j, u, d]) => `<li><b>${k}</b><div><p>${d}</p><p class="rf">${who}. <a href="${u}" target="_blank" rel="noopener" lang="en">${t}</a>. ${j}.</p></div></li>`).join('')}</ul>
+    <p class="rnote">문제 형식과 계산 방식의 바탕이 되는 연구입니다. 이 사이트의 문제, 난이도, 나이대별 보정값은 논문에서 그대로 가져온 것이 아니라 따로 정한 값이며, 이 연구들이 이 검사를 검증한 것도 아닙니다.</p>`;
+  if ($('#refs')) $('#refs').innerHTML = refList();
+  // 이론상 분포에서 IQ가 정확히 v인 사람의 비율(%). 1점 간격 기준.
+  const DENS = v => 100 / (15 * Math.sqrt(2 * Math.PI)) * Math.exp(-(((v - 100) / 15) ** 2) / 2);
+  const densT = v => { const d = DENS(v); return d < .01 ? '0.01% 미만' : `약 ${d.toFixed(d < 1 ? 2 : 1)}%`; };
   function bell(id, o) {
     const s = $(id); if (!s) return;
     const draw = () => {
       const W = s.clientWidth, H = s.clientHeight; if (W < 20 || H < 20) return;
-      const has = o.score != null, L = 14, Rr = 14, T = has ? 42 : 26, B = 30, a = 55, b = 145, cl = v => Math.min(b, Math.max(a, v)), big = W >= 560;
+      const has = o.score != null, L = has ? 40 : 14, Rr = 14, T = has ? 42 : 26, B = 30, a = 55, b = 145, cl = v => Math.min(b, Math.max(a, v)), big = W >= 560;
       const X = v => L + (cl(v) - a) / (b - a) * (W - L - Rr), base = H - B, Y = v => base - Math.exp(-(((v - 100) / 15) ** 2) / 2) * (base - T);
       let line = ''; for (let v = a; v <= b + 1e-9; v += .5) line += (v === a ? 'M' : 'L') + X(v).toFixed(1) + ' ' + Y(v).toFixed(1);
       let out = '';
+      if (has) out += [0, 1, 2].map(t => { const y = base - t / DENS(100) * (base - T); return `${t ? `<line x1="${L}" x2="${W - Rr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:var(--rule)" stroke-width="1"/>` : ''}<text x="${L - 8}" y="${(y + 4.5).toFixed(1)}" text-anchor="end">${t}%</text>`; }).join('');
       if (has) { const cut = cl(o.score); let area = `M${X(a).toFixed(1)} ${base}`; for (let v = a; v <= cut; v += .5) area += `L${X(v).toFixed(1)} ${Y(v).toFixed(1)}`; area += `L${X(cut).toFixed(1)} ${Y(cut).toFixed(1)}L${X(cut).toFixed(1)} ${base}Z`; out += `<path d="${area}" style="fill:var(--act);fill-opacity:.14"/>`; }
       if (o.regions) {
         out += [70, 85, 100, 115, 130].map(t => `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(t).toFixed(1)}" y2="${base}" style="stroke:var(--rule)" stroke-width="1"/>`).join('');
@@ -2074,47 +2135,41 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
       <section class="rcard"><div class="rw">
         <div class="rtop"><b>${who}</b><span>${plan.name}, ${ageL}, ${ymd(T.start)}</span></div>
         <div class="rgrid">
-          <div><p class="iqv dsp" aria-label="IQ ${F.score}">${F.score}</p><p class="verdict">${F.cls}. 같은 나이대 ${topT(F.pct)}.</p><p class="cirow">95% 신뢰구간 ${F.lo}–${F.hi}${T.mode === 'mini' ? '. 5분 검사라 범위가 넓어요' : ''}</p>
+          <div><p class="iqv dsp" aria-label="IQ ${F.score}">${F.score}</p><p class="verdict">${F.cls}. 같은 나이대 기준 ${topT(F.pct)}(추정).</p><p class="cirow">95% 신뢰구간 ${F.lo}–${F.hi}${T.mode === 'mini' ? '. 5분 검사라 범위가 넓어요' : ''}</p>
             <div class="rtype"><i style="background:${TT.bg}">${Z.charSVG(TT.k)}</i><div><b>${TT.name}</b><span>${TT.line}</span><small>IQ ${TT.range} 구간의 결과 동물</small></div></div></div>
           ${radar(IX, KEYS)}
         </div>
-        <div class="rfig"><svg id="curve" role="img" aria-label="평균 100, 표준편차 15 정규분포에서 IQ ${F.score}의 위치"></svg></div>
+        <div class="rfig"><svg id="curve" role="img" aria-label="평균 100, 표준편차 15 정규분포에서 IQ ${F.score}의 위치. 세로축은 점수별 인구 비율"></svg></div>
+        <p class="rcap">세로축은 딱 그 점수인 사람의 비율입니다. IQ ${F.score}인 사람은 ${densT(F.score)}입니다. 실제 응시자를 모은 기록이 아니라 평균 100, 표준편차 15로 정한 이론상 분포입니다.</p>
         <div class="share">${shareBox}</div>
-      </div></section>
-      <section class="rsec"><div class="two">
-        <div><h2 class="dsp">${v5 ? 'IQ 점수' : '합산 점수'}</h2><p class="sub">${v5 ? '' : '일반능력지수는 추론 세 능력을, 인지효율지수는 작업기억과 처리속도를 합친 점수입니다. '}같은 나이대 100명이 함께 보면 대략 ${rank}번째에 해당합니다.</p>
-          <div class="scroll"><table class="tbl"><thead><tr><th>점수</th><th class="n">점수</th><th class="n">신뢰구간</th><th class="n">백분위</th><th>분류</th></tr></thead><tbody>${tr('전체 IQ', `다섯 ${nw}`, F)}${v5 ? KEYS.map(k => tr(IDX[k].name, R.subs[plan.order.find(s => SUBS[s].idx === k)].raw + ' 정답', IX[k])).join('') : tr('일반능력지수', '추론 세 능력', G) + tr('인지효율지수', '작업기억, 처리속도', C)}</tbody></table></div></div>
-        <div><h2 class="dsp">응답 신뢰도</h2><p class="sub">${flags.length ? '<span class="warnc">해석할 때 주의가 필요합니다.</span>' : '정상 범위입니다.'}</p><dl class="vl">
-          <div><dt>걸린 시간</dt><dd>${mmss(used)}</dd></div><div><dt>시간 초과 문제</dt><dd>${R.timeouts}개</dd></div><div><dt>2.5초 안에 답한 문제</dt><dd>${R.rapid}개</dd></div>
-          ${v5 ? '' : `<div><dt>속도 과제 오류율</dt><dd>${Math.round(R.psErr * 100)}%</dd></div>`}<div><dt>응답 일관성 (l<sub>z</sub>)</dt><dd class="${R.lz < -1.65 ? 'warnc' : ''}">${R.lz.toFixed(2)}</dd></div></dl></div>
       </div></section>
       <section class="rsec"><h2 class="dsp">${nw}별 점수</h2><p class="sub">점은 점수, 옅은 막대는 95% 신뢰구간, 회색 띠는 평균 범위(90–110)입니다. 강점과 약점은 자기 평균과 비교해 통계적으로 의미 있는 차이만 표시합니다.</p>
         <div class="prow hd"><div class="pn"></div><div class="scl">${[70, 85, 100, 115, 130].map(t => `<span style="left:${scl(t, 55, 145)}">${t}</span>`).join('')}</div><div class="pv"></div></div>
         ${KEYS.map(k => { const x = IX[k], d = disc[k]; return `<div class="prow"><div class="pn">${icon(k)}<span><b>${IDX[k].full}${d.sw ? `<span class="tag ${d.sw}">${d.sw === 'S' ? '강점' : '약점'}</span>` : ''}</b><small>${x.cls}, 백분위 ${pctT(x.pct)}, ${x.lo}–${x.hi}</small></span></div>${track(x.score, x.lo, x.hi, 55, 145, 90, 110)}<div class="pv">${x.score}</div></div>`; }).join('')}
       </section>
-      ${v5 ? '' : `<section class="rsec"><h2 class="dsp">세부 과제 점수</h2><p class="sub">평균 10, 표준편차 3인 환산점수(1–19)입니다. 회색 띠는 평균 범위(8–12)입니다.</p>
-        <div class="prow hd"><div class="pn"></div><div class="scl">${[1, 4, 7, 10, 13, 16, 19].map(t => `<span style="left:${scl(t, 1, 19)}">${t}</span>`).join('')}</div><div class="pv"></div></div>${subRows}
-      </section>`}
-      <section class="rsec"><div class="two">
-        <div class="txt"><h2 class="dsp">해석</h2>
+      <section class="rsec txt"><h2 class="dsp">해석</h2>
           <p>전체 IQ는 ${F.score}로 '${F.cls}' 범위이고, ${ageL} 기준 백분위 ${pctT(F.pct)}입니다. 측정 오차를 고려하면 실제 수준은 95% 확률로 ${F.lo}–${F.hi} 사이에 있습니다.</p>
-          <p>${p2}</p><p>${p3}</p><p>${p4}</p></div>
-        <div><h2 class="dsp">${nw} 간 차이</h2><p class="sub">각 ${nw}이 다섯 ${nw}의 평균과 얼마나 다른지, 그 차이가 우연을 넘는지 봅니다.</p>
-          <div class="scroll"><table class="tbl"><thead><tr><th>${nw}</th><th class="n">평균과 차이</th><th class="n">기준</th><th>판정</th></tr></thead><tbody>${R.disc.map(d => `<tr><td>${IDX[d.k].name}</td><td class="n">${d.d > 0 ? '+' : ''}${d.d.toFixed(1)}</td><td class="n">±${d.crit.toFixed(1)}</td><td>${d.sw === 'S' ? '강점' : d.sw === 'W' ? '약점' : '차이 없음'}</td></tr>`).join('')}</tbody></table></div></div>
-      </div></section>
-      <section class="rsec"><div class="two">
-        <div class="method"><h2 class="dsp">점수를 낸 방법</h2>
-          <p>추론 과제는 3모수 문항반응이론으로 실력을 추정하면서, 매번 그 추정치에서 가장 많은 정보를 주는 난이도의 문제를 골랐습니다. 문제는 검사 코드 ${T.seed.toString(36).toUpperCase()}에 따라 만들어져서 같은 코드면 같은 문제가 다시 나옵니다.</p>
-          ${v5 ? '<p>전체 IQ는 모든 문항의 정답 여부와 난이도를 합쳐 한 번에 추정했고, 유형별 점수는 그 유형의 문항만으로 추정했습니다. 유형별 문항 수가 적어 오차 범위가 넓습니다. 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>' : '<p>작업기억은 통과한 시행 수로 기억 폭을, 처리속도는 맞힌 수에서 틀린 수를 뺀 값을 기준치와 비교했습니다. 능력별 점수와 합산 점수는 과제 사이의 상관을 고려해 합쳤고, 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>'}
-          <p>문제 난이도와 기준치는 실제 응시자 자료로 맞춘 값이 아니라 설계값이므로, 모든 점수는 추정치입니다.</p></div>
-        <div><h2 class="dsp">분류 기준</h2><p class="sub">웩슬러식 지능검사에서 쓰는 분류 이름과 이론적 인구 비율입니다.</p>
-          <table class="tbl"><thead><tr><th>점수</th><th>분류</th><th>결과 동물</th><th class="n">인구 비율</th></tr></thead><tbody>${E.CLS.map((c, i) => `<tr class="${c[1] === F.cls ? 'you' : ''}"><td>${c[3]}</td><td>${c[1]}</td><td>${Z.TIERS[i].name}</td><td class="n">${c[2]}</td></tr>`).join('')}</tbody></table></div>
-      </div></section>
-      <section class="rsec">
-        <div class="rvt"><h2 class="dsp">문제별 채점</h2><label class="tg"><input type="checkbox" id="wr"> 틀린 문제만 보기</label></div>
+          <p>${p2}</p><p>${p3}</p><p>${p4}</p></section>
+      <section class="rsec"><h2 class="dsp">자세한 결과</h2><p class="sub">궁금한 항목을 누르면 펼쳐집니다.</p><div class="folds">
+        <details class="fd"><summary><span><b>문제별 채점</b><small>맞힌 문제 ${T.log.filter(r => r.ok).length}/${T.log.length}개, 정답과 풀이</small></span></summary><div class="fdb"><label class="tg"><input type="checkbox" id="wr"> 틀린 문제만 보기</label>
         <div class="rv" id="rv">${T.log.map((r, i) => `<details class="${r.ok ? 'okr' : ''}" data-i="${i}"><summary><span class="rn">${i + 1}</span><span class="rd">${SUBS[r.sub].name}<small>난이도 ${r.lvl + 1}단계, ${Math.round(r.rt / 1000)}초</small></span><span class="rr ${r.ok ? '' : 'x'}">${rlab(r)}</span></summary><div class="rbody"></div></details>`).join('')}</div>
-        ${wmTbl}
-      </section>
+        ${wmTbl}</div></details>
+        <details class="fd"><summary><span><b>${v5 ? 'IQ 점수표' : '합산 점수표'}</b><small>신뢰구간, 백분위, 분류</small></span></summary><div class="fdb"><p class="sub">${v5 ? '' : '일반능력지수는 추론 세 능력을, 인지효율지수는 작업기억과 처리속도를 합친 점수입니다. '}같은 나이대 100명이 함께 본다면 대략 ${rank}번째로 추정합니다.</p>
+          <div class="scroll"><table class="tbl"><thead><tr><th>점수</th><th class="n">점수</th><th class="n">신뢰구간</th><th class="n">백분위</th><th>분류</th></tr></thead><tbody>${tr('전체 IQ', `다섯 ${nw}`, F)}${v5 ? KEYS.map(k => tr(IDX[k].name, R.subs[plan.order.find(s => SUBS[s].idx === k)].raw + ' 정답', IX[k])).join('') : tr('일반능력지수', '추론 세 능력', G) + tr('인지효율지수', '작업기억, 처리속도', C)}</tbody></table></div></div></details>
+        ${v5 ? '' : `<details class="fd"><summary><span><b>세부 과제 점수</b><small>과제마다 따로 낸 환산점수</small></span></summary><div class="fdb"><p class="sub">평균 10, 표준편차 3인 환산점수(1–19)입니다. 회색 띠는 평균 범위(8–12)입니다.</p>
+        <div class="prow hd"><div class="pn"></div><div class="scl">${[1, 4, 7, 10, 13, 16, 19].map(t => `<span style="left:${scl(t, 1, 19)}">${t}</span>`).join('')}</div><div class="pv"></div></div>${subRows}</div></details>`}
+        <details class="fd"><summary><span><b>${nw} 간 차이</b><small>강점과 약점을 가른 기준</small></span></summary><div class="fdb"><p class="sub">각 ${nw}이 다섯 ${nw}의 평균과 얼마나 다른지, 그 차이가 우연을 넘는지 봅니다.</p>
+          <div class="scroll"><table class="tbl"><thead><tr><th>${nw}</th><th class="n">평균과 차이</th><th class="n">기준</th><th>판정</th></tr></thead><tbody>${R.disc.map(d => `<tr><td>${IDX[d.k].name}</td><td class="n">${d.d > 0 ? '+' : ''}${d.d.toFixed(1)}</td><td class="n">±${d.crit.toFixed(1)}</td><td>${d.sw === 'S' ? '강점' : d.sw === 'W' ? '약점' : '차이 없음'}</td></tr>`).join('')}</tbody></table></div></div></details>
+        <details class="fd"><summary><span><b>응답 신뢰도</b><small>${flags.length ? '해석할 때 주의가 필요합니다' : '정상 범위'}</small></span></summary><div class="fdb"><p class="sub">${flags.length ? '<span class="warnc">해석할 때 주의가 필요합니다.</span>' : '정상 범위입니다.'}</p><dl class="vl">
+          <div><dt>걸린 시간</dt><dd>${mmss(used)}</dd></div><div><dt>시간 초과 문제</dt><dd>${R.timeouts}개</dd></div><div><dt>2.5초 안에 답한 문제</dt><dd>${R.rapid}개</dd></div>
+          ${v5 ? '' : `<div><dt>속도 과제 오류율</dt><dd>${Math.round(R.psErr * 100)}%</dd></div>`}<div><dt>응답 일관성 (l<sub>z</sub>)</dt><dd class="${R.lz < -1.65 ? 'warnc' : ''}">${R.lz.toFixed(2)}</dd></div></dl></div></details>
+        <details class="fd"><summary><span><b>분류 기준</b><small>점수 구간별 이름과 인구 비율</small></span></summary><div class="fdb"><p class="sub">웩슬러식 지능검사에서 쓰는 분류 이름과 이론적 인구 비율입니다.</p>
+          <table class="tbl"><thead><tr><th>점수</th><th>분류</th><th>결과 동물</th><th class="n">인구 비율</th></tr></thead><tbody>${E.CLS.map((c, i) => `<tr class="${c[1] === F.cls ? 'you' : ''}"><td>${c[3]}</td><td>${c[1]}</td><td>${Z.TIERS[i].name}</td><td class="n">${c[2]}</td></tr>`).join('')}</tbody></table></div></details>
+        <details class="fd"><summary><span><b>점수를 낸 방법</b><small>문제를 고르고 점수를 계산한 방식</small></span></summary><div class="fdb method"><p>추론 과제는 3모수 문항반응이론으로 실력을 추정하면서, 매번 그 추정치에서 가장 많은 정보를 주는 난이도의 문제를 골랐습니다. 문제는 검사 코드 ${T.seed.toString(36).toUpperCase()}에 따라 만들어져서 같은 코드면 같은 문제가 다시 나옵니다.</p>
+          ${v5 ? '<p>전체 IQ는 모든 문항의 정답 여부와 난이도를 합쳐 한 번에 추정했고, 유형별 점수는 그 유형의 문항만으로 추정했습니다. 유형별 문항 수가 적어 오차 범위가 넓습니다. 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>' : '<p>작업기억은 통과한 시행 수로 기억 폭을, 처리속도는 맞힌 수에서 틀린 수를 뺀 값을 기준치와 비교했습니다. 능력별 점수와 합산 점수는 과제 사이의 상관을 고려해 합쳤고, 나이대 보정은 일반적인 연령 추세를 반영한 근사치입니다.</p>'}
+          <p>문제 난이도와 기준치는 실제 응시자 자료로 맞춘 값이 아니라 설계값이므로, 모든 점수는 추정치입니다.</p>
+          <h3 class="rh">관련 논문</h3>${refList()}</div></details>
+      </div></section>
       <section class="endnote"><div class="acts">${isShared ? '<button type="button" class="btn pri" id="me3">나도 검사하기</button>' : '<button type="button" class="btn line" id="again2">새 문제로 다시 하기</button>'}</div>
         <p class="sub" style="margin-top:16px">참고용 검사입니다. 학습, 진로, 임상 판단에는 임상심리전문가가 실시하는 표준화 지능검사를 받으세요.</p></section>`;
     const res = $('#result'); res.dataset.text = text; res.dataset.link = link; res._log = T.log;
@@ -2193,7 +2248,7 @@ html:not([data-save]) .srv,html[data-save] .nosrv{display:none}
   });
   $('#result').addEventListener('change', e => { if (e.target.id === 'wr') $('#rv').classList.toggle('wrong', e.target.checked); });
   $('#result').addEventListener('toggle', e => {
-    const d = e.target; if (d.tagName !== 'DETAILS' || !d.open || d.dataset.f) return; d.dataset.f = '1';
+    const d = e.target; if (d.tagName !== 'DETAILS' || d.dataset.i === undefined || !d.open || d.dataset.f) return; d.dataset.f = '1';
     const r = $('#result')._log[+d.dataset.i], it = E.makeItem(r.sub, r.lvl, r.seed);
     d.querySelector('.rbody').innerHTML = `<p class="q2">${it.q}</p>${it.fig ? `<div class="fig0">${it.fig}</div>` : ''}<div class="ops k-${it.kind}">${opsHtml(it, r.resp, true)}</div><p class="ex"><b>해설</b>${it.exp}</p>`;
   }, true);
